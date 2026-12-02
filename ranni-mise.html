@@ -199,6 +199,31 @@
         .memory-card.is-open, .memory-card.is-matched { border-color: #9dcbbb; background: #effaf2; }
         .memory-card:disabled, .search-card:disabled { cursor: default; }
         .search-card.is-empty { border-color: #dbe3e6; background: #f3f5f6; }
+        .challenge-prompt { margin: 14px 0 8px; color: var(--accent-dark); font-size: 17px !important; font-weight: 750; text-align: center; }
+        .challenge-visual { min-height: 34px; margin: 8px 0; color: var(--ink); font-size: clamp(24px, 6vw, 36px); text-align: center; }
+        .challenge-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(88px, 1fr)); gap: 9px; max-width: 520px; margin: 14px auto; }
+        .challenge-choice {
+            display: flex;
+            min-width: 0;
+            min-height: 62px;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 8px;
+            border: 2px solid #c8dfe6;
+            border-radius: 13px;
+            background: linear-gradient(145deg, #fff, #eaf5f8);
+            color: var(--accent-dark);
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .challenge-choice:hover:not(:disabled) { border-color: #70adba; background: #eff8fa; }
+        .challenge-choice:disabled { cursor: default; }
+        .challenge-choice.is-found { border-color: #9dcbbb; background: #effaf2; }
+        .color-choice { flex-direction: column; gap: 4px; }
+        .color-dot { width: 34px; height: 34px; border: 2px solid rgba(38, 55, 70, .16); border-radius: 50%; }
+        .challenge-status { min-height: 24px; margin: 10px 0; color: var(--accent-dark); font-weight: 700; text-align: center; }
         .mini-game-close { margin-top: 4px; }
         .parent-panel { margin-top: 18px; }
         .parent-panel h2 { margin: 0 0 6px; color: var(--accent-dark); font-family: var(--serif); font-size: 22px; font-weight: 500; }
@@ -310,7 +335,7 @@
         </section>
         <section class="arcade-card" aria-labelledby="arcade-title">
             <h2 id="arcade-title">Herní odměny 🕹️</h2>
-            <p class="arcade-intro">Za každý splněný úkol získáš minci. Mince můžeš vyměnit za novou minihru; odemčené hry už zůstanou tvoje.</p>
+            <p class="arcade-intro">Čeká tě deset miniher. Za každý splněný úkol získáš minci; nové hry odemykáš postupně a odemčené už zůstanou tvoje.</p>
             <p id="arcade-status" class="arcade-status" role="status" aria-live="polite"></p>
             <div id="game-catalog" class="game-catalog"></div>
             <section id="memory-panel" class="mini-game-panel" aria-labelledby="memory-title" hidden>
@@ -332,6 +357,17 @@
                 <div id="star-search-board" class="star-search-board" aria-label="Mráčky k prozkoumání"></div>
                 <p id="star-search-status" class="mini-game-status" role="status" aria-live="polite"></p>
                 <button id="star-search-restart" class="button secondary" type="button">Schovat hvězdičky znovu</button>
+            </section>
+            <section id="challenge-panel" class="mini-game-panel" aria-labelledby="challenge-title" hidden>
+                <div class="mini-game-heading">
+                    <h3 id="challenge-title"></h3>
+                    <button class="button secondary close-game" type="button">Zavřít hru</button>
+                </div>
+                <p id="challenge-prompt" class="challenge-prompt" role="status" aria-live="polite"></p>
+                <div id="challenge-visual" class="challenge-visual"></div>
+                <div id="challenge-board" class="challenge-board" aria-label="Možnosti hry"></div>
+                <p id="challenge-status" class="challenge-status" role="status" aria-live="polite"></p>
+                <button id="challenge-restart" class="button secondary" type="button">Hrát znovu</button>
             </section>
         </section>
         <section id="parent-panel" class="parent-panel" aria-labelledby="parent-title" hidden>
@@ -364,8 +400,16 @@
                 { id: "shoes", icon: "👟", text: "Obout se a obléct bundu" }
             ];
             const games = [
-                { id: "memory", title: "Ranní pexeso", icon: "🧠", description: "Najdi dvojice obrázků z ranní rutiny.", cost: 6 },
-                { id: "star-search", title: "Hvězdné hledání", icon: "⭐", description: "Prozkoumej mráčky a najdi pět schovaných hvězdiček.", cost: 12, requires: "memory" }
+                { id: "memory", title: "Ranní pexeso", icon: "🧠", description: "Najdi dvojice obrázků z ranní rutiny.", cost: 6, type: "memory" },
+                { id: "star-search", title: "Hvězdné hledání", icon: "⭐", description: "Prozkoumej mráčky a najdi pět schovaných hvězdiček.", cost: 12, requires: "memory", type: "star-search" },
+                { id: "color-quest", title: "Barevná výprava", icon: "🎨", description: "Najdi správnou barvu v pěti veselých kolech.", cost: 12, requires: "star-search", type: "color" },
+                { id: "star-count", title: "Počítání hvězdiček", icon: "🔢", description: "Spočítej hvězdičky a vyber správné číslo.", cost: 12, requires: "color-quest", type: "count" },
+                { id: "morning-order", title: "Ranní pořadí", icon: "🌤️", description: "Poskládej ranní kroky ve správném pořadí.", cost: 12, requires: "star-count", type: "sequence" },
+                { id: "animal-safari", title: "Zvířecí safari", icon: "🦊", description: "Najdi zvířátka podle obrázku v pěti kolech.", cost: 12, requires: "morning-order", type: "animal" },
+                { id: "odd-one-out", title: "Najdi vetřelce", icon: "🕵️", description: "Objev obrázek, který se mezi ostatní nehodí.", cost: 12, requires: "animal-safari", type: "odd-one-out" },
+                { id: "number-path", title: "Číselná cestička", icon: "🔟", description: "Projdi cestičku od jedničky do pětky.", cost: 12, requires: "odd-one-out", type: "number-path" },
+                { id: "shape-detective", title: "Tvarový detektiv", icon: "🔺", description: "Prozkoumej políčka a najdi všechny kruhy.", cost: 12, requires: "number-path", type: "shapes" },
+                { id: "missing-step", title: "Co chybí?", icon: "🧩", description: "Doplň chybějící obrázek do ranní řady.", cost: 12, requires: "shape-detective", type: "missing" }
             ];
             const elements = {
                 missionCard: document.querySelector(".mission-card"),
@@ -399,7 +443,14 @@
                 starSearchPanel: document.querySelector("#star-search-panel"),
                 starSearchBoard: document.querySelector("#star-search-board"),
                 starSearchStatus: document.querySelector("#star-search-status"),
-                starSearchRestart: document.querySelector("#star-search-restart")
+                starSearchRestart: document.querySelector("#star-search-restart"),
+                challengePanel: document.querySelector("#challenge-panel"),
+                challengeTitle: document.querySelector("#challenge-title"),
+                challengePrompt: document.querySelector("#challenge-prompt"),
+                challengeVisual: document.querySelector("#challenge-visual"),
+                challengeBoard: document.querySelector("#challenge-board"),
+                challengeStatus: document.querySelector("#challenge-status"),
+                challengeRestart: document.querySelector("#challenge-restart")
             };
             const today = localDateKey();
             const state = {
@@ -485,8 +536,13 @@
                     state.earnedToday = [...new Set(parsed.earnedToday.filter((id) => state.tasks.some((task) => task.id === id)))];
                     state.coins = savedCoins;
                     state.unlockedGames = [...new Set((parsed.unlockedGames || []).filter((id) => games.some((game) => game.id === id)))];
-                    if (state.unlockedGames.includes("star-search") && !state.unlockedGames.includes("memory")) {
-                        state.unlockedGames.push("memory");
+                    for (let index = games.length - 1; index > 0; index -= 1) {
+                        const prerequisiteId = games[index].requires;
+                        if (state.unlockedGames.includes(games[index].id)
+                            && prerequisiteId
+                            && !state.unlockedGames.includes(prerequisiteId)) {
+                            state.unlockedGames.push(prerequisiteId);
+                        }
                     }
                     state.date = parsed.date;
                     state.streak = Number.isSafeInteger(parsed.streak) && parsed.streak > 0 ? parsed.streak : 0;
@@ -616,6 +672,28 @@
                 { id: "shirt", name: "tričko", icon: "👕" },
                 { id: "bowl", name: "snídaně", icon: "🥣" }
             ];
+            const morningSteps = [
+                { id: "wake", name: "Vstát z postele", icon: "🌤️" },
+                { id: "wash", name: "Vyčistit si zuby", icon: "🪥" },
+                { id: "dress", name: "Obléct se", icon: "👕" },
+                { id: "breakfast", name: "Nasnídat se", icon: "🥣" }
+            ];
+            const missingStepRounds = [
+                { sequence: ["🌤️", "🪥"], answer: "👕", choices: ["👕", "🚀", "🐸"] },
+                { sequence: ["🪥", "👕"], answer: "🥣", choices: ["🥣", "🚗", "🐙"] },
+                { sequence: ["👕", "🥣"], answer: "🪮", choices: ["🪮", "🪁", "🐟"] },
+                { sequence: ["🥣", "🪮"], answer: "👟", choices: ["👟", "🚂", "🐢"] },
+                { sequence: ["🪮", "👟"], answer: "🏫", choices: ["🏫", "🛸", "🦖"] }
+            ];
+            const challengeRoundCounts = {
+                color: 5,
+                count: 5,
+                sequence: morningSteps.length,
+                animal: 5,
+                "odd-one-out": 5,
+                "number-path": 5,
+                missing: missingStepRounds.length
+            };
             let memoryDeck = [];
             let memoryOpen = [];
             let memoryMatches = new Set();
@@ -623,6 +701,11 @@
             let memoryTimer = null;
             let searchTiles = [];
             let starsFound = 0;
+            let activeChallengeId = "";
+            let challengeRound = 0;
+            let challengeCorrectAnswer = null;
+            let challengeSequence = [];
+            let challengeShapesFound = 0;
 
             function resetMemoryGame() {
                 window.clearTimeout(memoryTimer);
@@ -722,21 +805,229 @@
                 if (starsFound === 5) elements.starSearchBoard.querySelectorAll("button").forEach((item) => { item.disabled = true; });
             }
 
+            function addChallengeChoice(label, answer, options = {}) {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = `challenge-choice${options.className ? ` ${options.className}` : ""}`;
+                button.setAttribute("aria-label", options.ariaLabel || label);
+                if (options.color) {
+                    button.classList.add("color-choice");
+                    const swatch = document.createElement("span");
+                    swatch.className = "color-dot";
+                    swatch.style.backgroundColor = options.color;
+                    swatch.setAttribute("aria-hidden", "true");
+                    button.append(swatch, document.createTextNode(label));
+                } else {
+                    button.textContent = label;
+                }
+                button.addEventListener("click", () => answerChallenge(answer));
+                elements.challengeBoard.append(button);
+            }
+
+            function completeChallenge() {
+                elements.challengeBoard.replaceChildren();
+                elements.challengeStatus.textContent = "Výborně! Hra je hotová! 🎉";
+            }
+
+            function answerChallenge(answer) {
+                if (answer !== challengeCorrectAnswer) {
+                    elements.challengeStatus.textContent = "To nevadí, zkus jinou možnost.";
+                    return;
+                }
+                if (games.find((game) => game.id === activeChallengeId).type === "sequence") {
+                    challengeSequence = challengeSequence.filter((step) => step.id !== answer);
+                }
+                challengeRound += 1;
+                elements.challengeStatus.textContent = "Správně! ✨";
+                if (challengeRound >= challengeRoundCounts[games.find((game) => game.id === activeChallengeId).type]) {
+                    completeChallenge();
+                    return;
+                }
+                renderChallengeRound();
+            }
+
+            function renderChallengeRound() {
+                const game = games.find((item) => item.id === activeChallengeId);
+                elements.challengeBoard.replaceChildren();
+                elements.challengeVisual.textContent = "";
+                elements.challengeVisual.removeAttribute("aria-label");
+                elements.challengeVisual.removeAttribute("role");
+
+                if (game.type === "color") {
+                    const colors = [
+                        { name: "červenou", value: "#e65b5b" },
+                        { name: "modrou", value: "#438bd1" },
+                        { name: "žlutou", value: "#f2c94c" },
+                        { name: "zelenou", value: "#4ca77a" },
+                        { name: "fialovou", value: "#9b72c7" }
+                    ];
+                    const target = colors[Math.floor(Math.random() * colors.length)];
+                    const choices = shuffle([target, ...shuffle(colors.filter((color) => color !== target)).slice(0, 3)]);
+                    challengeCorrectAnswer = target.name;
+                    elements.challengePrompt.textContent = `Najdi ${target.name} barvu.`;
+                    for (const color of choices) addChallengeChoice(color.name, color.name, { color: color.value });
+                    return;
+                }
+
+                if (game.type === "count") {
+                    const count = Math.floor(Math.random() * 5) + 1;
+                    challengeCorrectAnswer = count;
+                    elements.challengePrompt.textContent = "Kolik je na obrázku hvězdiček?";
+                    elements.challengeVisual.textContent = "⭐ ".repeat(count).trim();
+                    elements.challengeVisual.setAttribute("aria-label", `${count} ${count === 1 ? "hvězdička" : count < 5 ? "hvězdičky" : "hvězdiček"}`);
+                    elements.challengeVisual.setAttribute("role", "img");
+                    const choices = new Set([count, Math.max(1, count - 1), Math.min(5, count + 1)]);
+                    while (choices.size < 3) choices.add(Math.floor(Math.random() * 5) + 1);
+                    for (const choice of shuffle([...choices])) addChallengeChoice(String(choice), choice);
+                    return;
+                }
+
+                if (game.type === "sequence") {
+                    const nextStep = challengeSequence[0];
+                    challengeCorrectAnswer = nextStep.id;
+                    elements.challengePrompt.textContent = challengeRound === 0 ? "Co uděláš jako první?" : "Co bude další krok?";
+                    for (const step of shuffle([...challengeSequence])) {
+                        addChallengeChoice(`${step.icon} ${step.name}`, step.id);
+                    }
+                    return;
+                }
+
+                if (game.type === "animal") {
+                    const animals = [
+                        { name: "kočku", icon: "🐱" },
+                        { name: "psa", icon: "🐶" },
+                        { name: "lišku", icon: "🦊" },
+                        { name: "žábu", icon: "🐸" },
+                        { name: "králíka", icon: "🐰" },
+                        { name: "medvěda", icon: "🐻" }
+                    ];
+                    const target = animals[Math.floor(Math.random() * animals.length)];
+                    challengeCorrectAnswer = target.name;
+                    elements.challengePrompt.textContent = `Najdi zvířátko: ${target.icon}`;
+                    const choices = shuffle([target, ...shuffle(animals.filter((animal) => animal !== target)).slice(0, 4)]);
+                    for (const animal of choices) {
+                        addChallengeChoice(`${animal.icon} ${animal.name}`, animal.name, { ariaLabel: animal.name });
+                    }
+                    return;
+                }
+
+                if (game.type === "odd-one-out") {
+                    const rounds = [
+                        { common: "🍎", odd: "🍐" },
+                        { common: "🐸", odd: "🦋" },
+                        { common: "⭐", odd: "🌙" },
+                        { common: "🚗", odd: "🚲" },
+                        { common: "🌼", odd: "🌵" }
+                    ];
+                    const round = rounds[challengeRound];
+                    const choices = shuffle([
+                        { id: "common-1", icon: round.common, odd: false },
+                        { id: "common-2", icon: round.common, odd: false },
+                        { id: "common-3", icon: round.common, odd: false },
+                        { id: "odd", icon: round.odd, odd: true }
+                    ]);
+                    challengeCorrectAnswer = "odd";
+                    elements.challengePrompt.textContent = "Který obrázek je jiný?";
+                    for (const choice of choices) addChallengeChoice(choice.icon, choice.id);
+                    return;
+                }
+
+                if (game.type === "number-path") {
+                    const nextNumber = challengeRound + 1;
+                    challengeCorrectAnswer = nextNumber;
+                    elements.challengePrompt.textContent = `Najdi číslo ${nextNumber}. Postupuj od 1 do 5.`;
+                    for (const number of shuffle(Array.from({ length: 6 - nextNumber }, (_, index) => nextNumber + index))) {
+                        addChallengeChoice(String(number), number);
+                    }
+                    return;
+                }
+
+                if (game.type === "missing") {
+                    const round = missingStepRounds[challengeRound];
+                    challengeCorrectAnswer = round.answer;
+                    elements.challengePrompt.textContent = "Doplň, co následuje:";
+                    elements.challengeVisual.textContent = `${round.sequence.join(" → ")} → ?`;
+                    for (const choice of shuffle([...round.choices])) addChallengeChoice(choice, choice);
+                }
+            }
+
+            function resetShapeChallenge() {
+                challengeShapesFound = 0;
+                const shapes = shuffle([
+                    ...Array.from({ length: 4 }, (_, index) => ({ id: `circle-${index}`, icon: "🔵", isCircle: true })),
+                    ...Array.from({ length: 3 }, (_, index) => ({ id: `triangle-${index}`, icon: "🔺", isCircle: false })),
+                    ...Array.from({ length: 2 }, (_, index) => ({ id: `square-${index}`, icon: "🟨", isCircle: false }))
+                ]);
+                elements.challengeVisual.textContent = "Najdi všechny modré kruhy 🔵";
+                elements.challengeBoard.replaceChildren();
+                elements.challengeStatus.textContent = "Odkryj políčka a najdi čtyři kruhy.";
+                shapes.forEach((shape, index) => {
+                    const button = document.createElement("button");
+                    button.type = "button";
+                    button.className = "challenge-choice";
+                    button.textContent = "☁️";
+                    button.setAttribute("aria-label", `Zavřené políčko ${index + 1}`);
+                    button.addEventListener("click", () => {
+                        if (button.disabled) return;
+                        button.disabled = true;
+                        button.textContent = shape.icon;
+                        button.classList.add("is-found");
+                        button.setAttribute("aria-label", shape.isCircle ? "Modrý kruh" : "Jiný tvar");
+                        if (shape.isCircle) {
+                            challengeShapesFound += 1;
+                            elements.challengeStatus.textContent = challengeShapesFound === 4
+                                ? "Paráda! Všechny čtyři kruhy jsou nalezené! 🎉"
+                                : `Kruh nalezen! Zbývají ${4 - challengeShapesFound}.`;
+                        } else {
+                            elements.challengeStatus.textContent = "Tady byl jiný tvar. Zkus další políčko!";
+                        }
+                        if (challengeShapesFound === 4) {
+                            elements.challengeBoard.querySelectorAll("button").forEach((tile) => { tile.disabled = true; });
+                        }
+                    });
+                    elements.challengeBoard.append(button);
+                });
+            }
+
+            function startChallengeGame(gameId) {
+                const game = games.find((item) => item.id === gameId);
+                if (!game) return;
+                activeChallengeId = gameId;
+                challengeRound = 0;
+                challengeCorrectAnswer = null;
+                challengeSequence = [...morningSteps];
+                elements.challengeTitle.textContent = `${game.icon} ${game.title}`;
+                elements.challengeStatus.textContent = "";
+                elements.challengeVisual.removeAttribute("aria-label");
+                if (game.type === "shapes") {
+                    resetShapeChallenge();
+                    return;
+                }
+                renderChallengeRound();
+            }
+
             function startMiniGame(gameId) {
+                const game = games.find((item) => item.id === gameId);
+                if (!game || !state.unlockedGames.includes(gameId)) return;
                 elements.memoryPanel.hidden = gameId !== "memory";
                 elements.starSearchPanel.hidden = gameId !== "star-search";
+                elements.challengePanel.hidden = game.type === "memory" || game.type === "star-search";
                 if (gameId === "memory") {
                     resetMemoryGame();
                     elements.memoryPanel.scrollIntoView({ block: "nearest" });
-                } else {
+                } else if (gameId === "star-search") {
                     resetStarSearch();
                     elements.starSearchPanel.scrollIntoView({ block: "nearest" });
+                } else {
+                    startChallengeGame(gameId);
+                    elements.challengePanel.scrollIntoView({ block: "nearest" });
                 }
             }
 
             function closeMiniGames() {
                 elements.memoryPanel.hidden = true;
                 elements.starSearchPanel.hidden = true;
+                elements.challengePanel.hidden = true;
                 window.clearTimeout(memoryTimer);
                 memoryBlocked = false;
             }
@@ -971,6 +1262,7 @@
 
             elements.memoryRestart.addEventListener("click", resetMemoryGame);
             elements.starSearchRestart.addEventListener("click", resetStarSearch);
+            elements.challengeRestart.addEventListener("click", () => startChallengeGame(activeChallengeId));
             document.querySelectorAll(".close-game").forEach((button) => {
                 button.addEventListener("click", closeMiniGames);
             });
