@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#667eea">
+    <title>Piškvorky — Mise učení</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 50px rgba(0,0,0,0.3);
+            padding: 40px;
+            text-align: center;
+            width: min(520px, 100%);
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .rules {
+            margin: 0 0 20px;
+            color: #52616b;
+            font-size: 1em;
+            line-height: 1.5;
+        }
+
+        .read-rules-btn {
+            margin: 0 0 18px;
+            padding: 11px 18px;
+            border: 2px solid #1c5d75;
+            border-radius: 12px;
+            background: #e6f3fb;
+            color: #1c5d75;
+            font-size: 1em;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .read-rules-btn:hover { background: #d5ebf5; }
+        .read-rules-btn:focus-visible { outline: 3px solid #70adba; outline-offset: 3px; }
+        .speech-status { margin: -10px 0 16px; color: #9b2c2c; font-size: .9em; }
+
+        .status {
+            background: #ecf0f1;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            color: #34495e;
+            font-size: 1.2em;
+        }
+
+        .status.x-turn { color: #e74c3c; }
+        .status.o-turn { color: #3498db; }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .cell {
+            width: 100%;
+            aspect-ratio: 1;
+            background: linear-gradient(145deg, #f8f9fa, #e9ecef);
+            border: none;
+            border-radius: 10px;
+            font-size: clamp(1.5em, 7vw, 2.5em);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #2c3e50;
+            font-weight: bold;
+        }
+
+        .cell:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        .cell.x { color: #e74c3c; }
+        .cell.o { color: #3498db; }
+
+        .cell:disabled {
+            cursor: default;
+            transform: none;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .winner-message {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: bold;
+            display: none;
+        }
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            padding: 12px 20px;
+            border: 2px solid #1c5d75;
+            border-radius: 12px;
+            background: #e6f3fb;
+            color: #1c5d75;
+            font-size: 1.05em;
+            font-weight: 700;
+            text-decoration: none;
+            box-shadow: 0 3px 8px rgba(28, 93, 117, .2);
+            transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+        }
+        .back-link:hover {
+            transform: translateY(-2px);
+            background: #d5ebf5;
+            box-shadow: 0 6px 14px rgba(28, 93, 117, .28);
+        }
+        .back-link:focus-visible {
+            outline: 3px solid #70adba;
+            outline-offset: 3px;
+        }
+        @media (max-width: 480px) {
+            body { padding: 10px; }
+            .game-container { width: 100%; padding: 24px 16px; }
+            h1 { font-size: 1.8em; }
+            .cell { font-size: 2em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <a class="back-link" href="../../hry.html">← Zpět na Hry</a>
+        <h1>🎮 Piškvorky</h1>
+        <p class="rules">Střídejte se v pokládání X a O. Vyhrává ten, kdo jako první spojí 5 svých symbolů vodorovně, svisle nebo šikmo.</p>
+        <button id="read-rules" class="read-rules-btn" type="button">🔊 Přečíst pravidla nahlas</button>
+        <p id="speech-status" class="speech-status" role="status" aria-live="polite"></p>
+        
+        <div id="status" class="status x-turn">
+            Na tahu je: <span style="color:#e74c3c">✖️ X</span>
+        </div>
+
+        <div id="board" class="board">
+            <button class="cell" data-index="0"></button>
+            <button class="cell" data-index="1"></button>
+            <button class="cell" data-index="2"></button>
+            <button class="cell" data-index="3"></button>
+            <button class="cell" data-index="4"></button>
+            <button class="cell" data-index="5"></button>
+            <button class="cell" data-index="6"></button>
+            <button class="cell" data-index="7"></button>
+            <button class="cell" data-index="8"></button>
+            <button class="cell" data-index="9"></button>
+            <button class="cell" data-index="10"></button>
+            <button class="cell" data-index="11"></button>
+            <button class="cell" data-index="12"></button>
+            <button class="cell" data-index="13"></button>
+            <button class="cell" data-index="14"></button>
+            <button class="cell" data-index="15"></button>
+            <button class="cell" data-index="16"></button>
+            <button class="cell" data-index="17"></button>
+            <button class="cell" data-index="18"></button>
+            <button class="cell" data-index="19"></button>
+            <button class="cell" data-index="20"></button>
+            <button class="cell" data-index="21"></button>
+            <button class="cell" data-index="22"></button>
+            <button class="cell" data-index="23"></button>
+            <button class="cell" data-index="24"></button>
+        </div>
+
+        <div id="winner-message" class="winner-message"></div>
+
+        <button id="restart" class="restart-btn">🔄 Hra znovu</button>
+    </div>
+
+    <script>
+        // Stav hry
+        let board = Array(25).fill('');
+        let currentPlayer = 'X';
+        let gameActive = true;
+
+        // Výherní řádky, sloupce a diagonály
+        const winningConditions = [];
+
+        for (let row = 0; row < 5; row++) {
+            winningConditions.push([row * 5, row * 5 + 1, row * 5 + 2, row * 5 + 3, row * 5 + 4]);
+        }
+        for (let column = 0; column < 5; column++) {
+            winningConditions.push([column, column + 5, column + 10, column + 15, column + 20]);
+        }
+        winningConditions.push([0, 6, 12, 18, 24]);
+        winningConditions.push([4, 8, 12, 16, 20]);
+
+        // Pole pro kliknutí
+        const cells = document.querySelectorAll('.cell');
+        const statusDisplay = document.getElementById('status');
+        const winnerMessage = document.getElementById('winner-message');
+        const restartButton = document.getElementById('restart');
+        const readRulesButton = document.getElementById('read-rules');
+        const speechStatus = document.getElementById('speech-status');
+        const spokenRules = "Střídejte se v pokládání křížků a koleček. Vyhrává ten, kdo jako první spojí pět svých symbolů vodorovně, svisle nebo šikmo.";
+
+        function spokenTurnStatus() {
+            return currentPlayer === 'X'
+                ? "Na tahu je hráč s křížkem."
+                : "Na tahu je hráč s kolečkem.";
+        }
+
+        function speak(text) {
+            if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
+                speechStatus.textContent = "Přehrávání nahlas tento prohlížeč nepodporuje.";
+                return;
+            }
+
+            speechStatus.textContent = "";
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            const voice = window.speechSynthesis.getVoices().find((item) => item.lang?.toLowerCase().startsWith("cs"));
+            if (voice) utterance.voice = voice;
+            utterance.lang = "cs-CZ";
+            utterance.rate = 0.88;
+            utterance.onerror = (event) => {
+                if (event.error !== "canceled") speechStatus.textContent = "Text se nepodařilo přečíst nahlas.";
+            };
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // Funkce pro kontrolu vítěze
+        function checkWinner() {
+            for (let i = 0; i < winningConditions.length; i++) {
+                const [a, b, c, d, e] = winningConditions[i];
+                if (board[a] && board[a] === board[b] && board[a] === board[c] && board[a] === board[d] && board[a] === board[e]) {
+                    return { winner: board[a], condition: i };
+                }
+            }
+            return null;
+        }
+
+        // Kliknutí na buňku
+        function handleCellClick(e) {
+            const cell = e.target;
+            const index = parseInt(cell.getAttribute('data-index'));
+
+            if (board[index] !== '' || !gameActive) return;
+
+            board[index] = currentPlayer;
+            cell.textContent = currentPlayer;
+            cell.classList.add(currentPlayer.toLowerCase());
+            cell.setAttribute('disabled', true);
+
+            // Kontrola vítěze
+            const winnerData = checkWinner();
+            if (winnerData) {
+                endGame(winnerData.winner);
+            } else if (!board.includes('')) {
+                endGame('remíza');
+            } else {
+                switchPlayer();
+            }
+        }
+
+        // Přepnutí hráče
+        function switchPlayer() {
+            currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+            updateStatus(true);
+        }
+
+        // Aktualizace statusu
+        function updateStatus(announce = false) {
+            statusDisplay.classList.remove('x-turn', 'o-turn');
+            statusDisplay.classList.add(currentPlayer === 'X' ? 'x-turn' : 'o-turn');
+            statusDisplay.innerHTML = `Na tahu je: <span style="color:#${currentPlayer === 'X' ? 'e74c3c' : '3498db'}">✖️ ${currentPlayer}</span>`;
+            if (announce) speak(spokenTurnStatus());
+        }
+
+        // Koniec hry
+        function endGame(result) {
+            gameActive = false;
+            if (result === 'remíza') {
+                winnerMessage.textContent = '🤝 Remíza!';
+                winnerMessage.style.background = '#f39c12';
+            } else {
+                winnerMessage.textContent = `🏆 ${result} vyhrál(a) hru!`;
+                winnerMessage.style.background = '#27ae60';
+            }
+            winnerMessage.style.display = 'block';
+            speak(result === 'remíza'
+                ? "Remíza."
+                : result === 'X' ? "Vyhrál hráč s křížky." : "Vyhrál hráč s kolečky.");
+        }
+
+        // Restart hry
+        function restartGame() {
+            board = Array(25).fill('');
+            gameActive = true;
+            currentPlayer = 'X';
+            
+            cells.forEach(cell => {
+                cell.textContent = '';
+                cell.classList.remove('x', 'o');
+                cell.removeAttribute('disabled');
+            });
+
+            winnerMessage.style.display = 'none';
+            updateStatus(true);
+        }
+
+        // Event listeners
+        cells.forEach(cell => cell.addEventListener('click', handleCellClick));
+        restartButton.addEventListener('click', restartGame);
+        readRulesButton.addEventListener('click', () => {
+            speak(`${spokenRules} ${spokenTurnStatus()}`);
+        });
+
+        // Inicializace
+        updateStatus();
+    </script>
+</body>
+</html>

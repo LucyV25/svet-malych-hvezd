@@ -10,7 +10,7 @@ Vyžaduje Node.js. V kořenové složce projektu spusť:
 npm run story:serve
 ```
 
-Server vypíše místní adresu. Web obsahuje také rozcestník, matematiku, češtinu, angličtinu, Minecraft, adventní kalendář a vlastní učivo.
+Server vypíše místní adresu. Web obsahuje také rozcestník, matematiku, češtinu, angličtinu, Minecraft, adventní kalendář, vlastní učivo, hry včetně piškvorek a hravou ranní rutinu.
 
 ## Ukládání
 

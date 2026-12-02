@@ -20,7 +20,12 @@ const adventPage = await readFile(new URL("../advent.html", import.meta.url));
 const customLearningPage = await readFile(new URL("../moje-ucivo.html", import.meta.url));
 const readingPage = await readFile(new URL("../cteni.html", import.meta.url));
 const petPage = await readFile(new URL("../mazlicek.html", import.meta.url));
+const gamesPage = await readFile(new URL("../hry.html", import.meta.url));
+const ticTacToePage = await readFile(new URL("../work/hry/pisky-hra.html", import.meta.url));
+const morningMissionPage = await readFile(new URL("../ranni-mise.html", import.meta.url));
 const petRewardsScript = await readFile(new URL("./pet-rewards.js", import.meta.url));
+const backgroundThemesCss = await readFile(new URL("../background-themes.css", import.meta.url));
+const backgroundThemesScript = await readFile(new URL("../background-themes.js", import.meta.url));
 const handwritingFont = await readFile(new URL("../assets/fonts/Borel-Regular.ttf", import.meta.url));
 const pages = new Map([
     ["/", storyPage],
@@ -34,11 +39,16 @@ const pages = new Map([
     ["/advent.html", adventPage],
     ["/moje-ucivo.html", customLearningPage],
     ["/cteni.html", readingPage],
-    ["/mazlicek.html", petPage]
+    ["/mazlicek.html", petPage],
+    ["/hry.html", gamesPage],
+    ["/ranni-mise.html", morningMissionPage],
+    ["/work/hry/pisky-hra.html", ticTacToePage]
 ]);
 const assets = new Map([
     ["/assets/fonts/Borel-Regular.ttf", { content: handwritingFont, contentType: "font/ttf" }],
-    ["/scripts/pet-rewards.js", { content: petRewardsScript, contentType: "text/javascript; charset=utf-8" }]
+    ["/scripts/pet-rewards.js", { content: petRewardsScript, contentType: "text/javascript; charset=utf-8" }],
+    ["/background-themes.css", { content: backgroundThemesCss, contentType: "text/css; charset=utf-8" }],
+    ["/background-themes.js", { content: backgroundThemesScript, contentType: "text/javascript; charset=utf-8" }]
 ]);
 const favoritesPath = fileURLToPath(new URL("../data/favorites.json", import.meta.url));
 const maxRequestBytes = 1_000_000;

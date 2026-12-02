@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#edf5f7">
+    <meta name="description" content="Hravý ranní seznam, který dětem pomůže připravit se do školy.">
+    <title>Ranní mise — Mise učení</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --ink: #263746;
+            --muted: #617482;
+            --paper: #ffffff;
+            --accent: #287f9b;
+            --accent-dark: #1c5d75;
+            --lavender: #deedf2;
+            --line: #d7e3e8;
+            --serif: Georgia, "Times New Roman", serif;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            background: linear-gradient(135deg, #edf5f7 0%, #f4f9f7 54%, #fff7e6 100%);
+            color: var(--ink);
+            font-family: "Segoe UI", Arial, sans-serif;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+        button, input { font: inherit; }
+        button:focus-visible, a:focus-visible, input:focus-visible {
+            outline: 3px solid #70adba;
+            outline-offset: 3px;
+        }
+        .topbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px 18px;
+            max-width: 1160px;
+            margin: 0 auto;
+            padding: 22px 32px;
+        }
+        .brand { display: inline-flex; order: 0; align-items: center; gap: 10px; color: var(--ink); font-family: var(--serif); font-size: 19px; font-weight: 700; text-decoration: none; }
+        .brand-mark { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 50%; background: var(--lavender); font-family: sans-serif; font-size: 19px; }
+        .topbar-actions { display: flex; flex: 0 0 100%; order: 2; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 20px; min-width: 0; }
+        .site-background-control, .site-mode-control { order: 1; margin-left: 0; }
+        .top-link { color: var(--accent-dark); font-size: 13px; font-weight: 650; text-decoration: none; white-space: nowrap; }
+        .top-link:hover { text-decoration: underline; }
+        main { width: min(100% - 40px, 760px); margin: 0 auto; padding: 26px 0 70px; }
+        .page-heading { max-width: 640px; margin: 0 auto 28px; text-align: center; }
+        .eyebrow { margin: 0 0 10px; color: var(--accent); font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+        h1, h2, p { margin-top: 0; }
+        .page-heading h1 { margin: 0 0 8px; font-family: var(--serif); font-size: clamp(32px, 5vw, 44px); font-weight: 500; line-height: 1.2; }
+        .page-heading p:last-child { margin-bottom: 0; color: var(--muted); font-size: 15px; }
+        .mission-card, .parent-panel, .arcade-card {
+            padding: clamp(20px, 4vw, 32px);
+            border: 1px solid rgba(38, 55, 70, .1);
+            border-radius: 20px;
+            background: var(--paper);
+            box-shadow: 0 12px 32px rgba(38, 55, 70, .07);
+        }
+        .mission-card { position: relative; isolation: isolate; overflow: hidden; }
+        .mission-card > :not(.confetti-layer) { position: relative; z-index: 1; }
+        .confetti-layer { position: absolute; z-index: 2; inset: 0; overflow: hidden; pointer-events: none; }
+        .confetti-layer[hidden] { display: none; }
+        .confetti-piece { position: absolute; top: -14px; width: 10px; height: 15px; border-radius: 3px; animation: confetti-fall 2s ease-in forwards; }
+        @keyframes confetti-fall {
+            to { transform: translateY(500px) rotate(560deg); opacity: 0; }
+        }
+        .progress-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+        .progress-heading h2 { margin: 0; color: var(--accent-dark); font-family: var(--serif); font-size: 23px; font-weight: 500; }
+        .reward-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+        .streak-pill, .coins { margin: 0; padding: 7px 12px; border: 1px solid #f1d98c; border-radius: 99px; font-weight: 750; white-space: nowrap; }
+        .streak-pill { background: #fff0df; color: #934a24; }
+        .coins { background: #fff8df; color: #795b00; }
+        .best-streak { margin: 8px 0 0; color: var(--muted); font-size: 12px; text-align: right; }
+        .progress-copy { margin: 10px 0 8px; color: var(--muted); font-size: 14px; }
+        progress { display: block; width: 100%; height: 19px; overflow: hidden; border: 0; border-radius: 99px; background: #e7eef0; }
+        progress::-webkit-progress-bar { border-radius: 99px; background: #e7eef0; }
+        progress::-webkit-progress-value { border-radius: 99px; background: linear-gradient(90deg, #63b39f, #f3c45d, #f3a75d); transition: width .4s ease; }
+        progress::-moz-progress-bar { border-radius: 99px; background: linear-gradient(90deg, #63b39f, #f3c45d, #f3a75d); }
+        .mission-guide {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin: 18px 0;
+            padding: 14px 18px;
+            border: 1px solid #f1d98c;
+            border-radius: 18px;
+            background: linear-gradient(115deg, #fff4d1, #fffaf0 62%, #eaf7fc);
+        }
+        .guide-mascot {
+            display: grid;
+            width: 64px;
+            height: 64px;
+            flex: 0 0 auto;
+            place-items: center;
+            border-radius: 50%;
+            background: #fff;
+            box-shadow: 0 4px 12px rgba(177, 130, 32, .16);
+            font-size: 39px;
+            animation: mascot-float 2.8s ease-in-out infinite;
+        }
+        @keyframes mascot-float { 50% { transform: translateY(-4px) rotate(4deg); } }
+        .guide-message { margin: 0; color: #59491e; font-size: 16px; font-weight: 750; }
+        .mission-card.is-complete .mission-guide { border-color: #9dcbbb; background: linear-gradient(115deg, #eaf9ef, #fff8d9); }
+        .mission-card.is-complete .guide-message { color: #286044; }
+        .mission-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0; }
+        .button {
+            min-height: 46px;
+            padding: 10px 16px;
+            border: 1px solid var(--accent-dark);
+            border-radius: 12px;
+            background: var(--accent-dark);
+            color: #fff;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .button:hover { background: #164b60; }
+        .button.secondary { background: #e6f3fb; color: var(--accent-dark); }
+        .button.secondary:hover { background: #d5ebf5; }
+        .task-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+        .task-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            min-height: 68px;
+            padding: 12px 14px;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: #fbfdfd;
+            transition: background .15s ease, border-color .15s ease;
+        }
+        .task-item.is-next {
+            border-color: #e1b54e;
+            background: #fff9e8;
+            box-shadow: 0 5px 16px rgba(189, 145, 44, .12);
+            animation: next-step-glow 2.4s ease-in-out infinite;
+        }
+        @keyframes next-step-glow {
+            50% { box-shadow: 0 5px 20px rgba(189, 145, 44, .28); }
+        }
+        .task-item.is-done { border-color: #9dcbbb; background: #f0faf4; }
+        .task-label { display: flex; align-items: center; gap: 13px; min-width: 0; cursor: pointer; }
+        .task-label input { width: 23px; height: 23px; flex: 0 0 auto; accent-color: #287f68; }
+        .task-icon { font-size: 26px; }
+        .task-name { overflow-wrap: anywhere; font-size: 16px; font-weight: 650; }
+        .is-done .task-name { color: #557366; text-decoration: line-through; }
+        .next-badge { flex: 0 0 auto; padding: 4px 9px; border-radius: 99px; background: #ffe8ad; color: #715400; font-size: 10px; font-weight: 800; letter-spacing: .04em; }
+        .listen-task {
+            width: 42px;
+            height: 42px;
+            flex: 0 0 auto;
+            border: 1px solid #bdd5de;
+            border-radius: 12px;
+            background: #fff;
+            color: var(--accent-dark);
+            font-size: 20px;
+            cursor: pointer;
+        }
+        .listen-task:hover { background: #e6f3fb; }
+        .storage-message { min-height: 24px; margin: 14px 0 0; color: #8b3b22; font-size: 13px; font-weight: 500; }
+        .arcade-card { margin-top: 18px; }
+        .arcade-card h2, .mini-game-panel h3 { margin: 0 0 6px; color: var(--accent-dark); font-family: var(--serif); font-weight: 500; }
+        .arcade-card h2 { font-size: 25px; }
+        .arcade-intro { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
+        .arcade-status { min-height: 24px; margin: 0 0 12px; color: var(--accent-dark); font-weight: 650; }
+        .game-catalog { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+        .unlock-card { padding: 18px; border: 1px solid var(--line); border-radius: 15px; background: #fbfdfd; }
+        .unlock-card.is-unlocked { border-color: #9dcbbb; background: #f0faf4; }
+        .unlock-card h3 { margin: 0 0 5px; color: var(--accent-dark); font-family: var(--serif); font-size: 19px; font-weight: 600; }
+        .unlock-card p { min-height: 42px; margin: 0 0 12px; color: var(--muted); font-size: 13px; }
+        .unlock-card .button { width: 100%; }
+        .unlock-card .button:disabled { border-color: #d3dce0; background: #edf1f2; color: #617482; cursor: not-allowed; }
+        .mini-game-panel { margin-top: 16px; padding: 18px; border: 1px solid #cfe0e5; border-radius: 16px; background: #f8fcfd; }
+        .mini-game-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+        .mini-game-panel h3 { font-size: 22px; }
+        .mini-game-panel > p { color: var(--muted); font-size: 13px; }
+        .mini-game-status { min-height: 24px; margin: 10px 0; color: var(--accent-dark); font-weight: 700; }
+        .memory-board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; max-width: 500px; margin: 14px auto; }
+        .star-search-board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; max-width: 430px; margin: 14px auto; }
+        .memory-card, .search-card {
+            display: grid;
+            min-width: 0;
+            aspect-ratio: 1;
+            place-items: center;
+            border: 2px solid #c8dfe6;
+            border-radius: 13px;
+            background: linear-gradient(145deg, #fff, #eaf5f8);
+            color: var(--accent-dark);
+            font-size: clamp(25px, 7vw, 40px);
+            cursor: pointer;
+            transition: transform .15s ease, background .15s ease;
+        }
+        .memory-card:hover:not(:disabled), .search-card:hover:not(:disabled) { transform: translateY(-2px); }
+        .memory-card.is-open, .memory-card.is-matched { border-color: #9dcbbb; background: #effaf2; }
+        .memory-card:disabled, .search-card:disabled { cursor: default; }
+        .search-card.is-empty { border-color: #dbe3e6; background: #f3f5f6; }
+        .mini-game-close { margin-top: 4px; }
+        .parent-panel { margin-top: 18px; }
+        .parent-panel h2 { margin: 0 0 6px; color: var(--accent-dark); font-family: var(--serif); font-size: 22px; font-weight: 500; }
+        .parent-panel > p { margin: 0 0 16px; color: var(--muted); font-size: 13px; }
+        .edit-task-list { display: grid; gap: 10px; margin-bottom: 16px; }
+        .edit-task-row { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 10px; }
+        .edit-task-row label, .add-task-form label { display: grid; gap: 5px; color: var(--muted); font-size: 12px; font-weight: 700; }
+        .edit-task-row input, .add-task-form input {
+            width: 100%;
+            min-height: 44px;
+            padding: 8px 11px;
+            border: 1px solid #cbd9df;
+            border-radius: 9px;
+            background: #fff;
+            color: var(--ink);
+        }
+        .remove-task {
+            min-height: 44px;
+            padding: 8px 12px;
+            border: 1px solid #d5a5a0;
+            border-radius: 9px;
+            background: #fff7f5;
+            color: #8c3028;
+            font-weight: 650;
+            cursor: pointer;
+        }
+        .add-task-form { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 10px; }
+        .add-task-form label { grid-column: 1 / -1; }
+        .editor-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+        .editor-message { min-height: 22px; margin: 10px 0 0; color: #8c3028; font-size: 13px; }
+        footer { padding: 0 20px 24px; color: #617482; font-size: 12px; text-align: center; }
+        @media (max-width: 700px) {
+            .topbar { gap: 12px; padding: 16px 21px; }
+            .topbar-actions { width: 100%; gap: 12px; }
+            main { width: min(100% - 28px, 560px); padding-top: 22px; }
+            .progress-heading { align-items: flex-start; flex-direction: column; gap: 4px; }
+            .reward-row { justify-content: flex-start; }
+            .best-streak { text-align: left; }
+        }
+        @media (max-width: 420px) {
+            .add-task-form { grid-template-columns: 1fr; }
+            .add-task-form .button { width: 100%; }
+            .task-name { font-size: 14px; }
+            .mission-guide { padding: 12px; }
+            .guide-mascot { width: 54px; height: 54px; font-size: 33px; }
+            .guide-message { font-size: 14px; }
+            .game-catalog { grid-template-columns: 1fr; }
+            .unlock-card p { min-height: 0; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+        }
+    </style>
+    <link rel="stylesheet" href="background-themes.css">
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="rozcestnik.html" aria-label="Přejít na rozcestník">
+            <span class="brand-mark" aria-hidden="true">🧭</span>
+            <span>Mise učení</span>
+        </a>
+        <nav class="topbar-actions" aria-label="Hlavní navigace">
+            <a class="top-link" href="index.html">Pohádky</a>
+            <a class="top-link" href="matematika.html">Matematika</a>
+            <a class="top-link" href="cestina.html">Čeština</a>
+            <a class="top-link" href="anglictina.html">Angličtina</a>
+            <a class="top-link" href="prvouka.html">Prvouka</a>
+            <a class="top-link" href="logopedie.html">Logopedie</a>
+            <a class="top-link" href="minecraft.html">Minecraft</a>
+            <a class="top-link" href="advent.html">Advent</a>
+            <a class="top-link" href="moje-ucivo.html">Moje učivo</a>
+            <a class="top-link" href="cteni.html">Čtení</a>
+            <a class="top-link" href="mazlicek.html">Mazlíček</a>
+            <a class="top-link" href="hry.html">Hry</a>
+            <a class="top-link" href="ranni-mise.html" aria-current="page">Ranní mise</a>
+        </nav>
+    </header>
+    <main>
+        <header class="page-heading">
+            <p class="eyebrow">Každý krok tě posune blíž ke škole</p>
+            <h1>Ranní mise 🌤️</h1>
+            <p>Dokonči ranní úkoly jeden po druhém a sbírej mince na nové minihry!</p>
+        </header>
+        <section class="mission-card" aria-labelledby="mission-title">
+            <div id="confetti-layer" class="confetti-layer" aria-hidden="true" hidden></div>
+            <div class="progress-heading">
+                <h2 id="mission-title">Tvoje ranní výprava</h2>
+                <div>
+                    <div class="reward-row">
+                        <p id="streak-pill" class="streak-pill">🔥 <span id="streak-count">0</span> <span id="streak-word">dní</span> v řadě</p>
+                        <p class="coins" aria-label="Počet nasbíraných mincí">🪙 <span id="coin-count">0</span> <span id="coin-word">mincí</span></p>
+                    </div>
+                    <p id="best-streak" class="best-streak">🏆 Rekord: 0 dní</p>
+                    <p class="best-streak">Splň všechny úkoly každý den. Počítají se i víkendy.</p>
+                </div>
+            </div>
+            <p id="progress-copy" class="progress-copy">Hotovo 0 z 0 úkolů.</p>
+            <progress id="progress" value="0" max="7" aria-label="Postup ranními úkoly">0%</progress>
+            <div class="mission-actions">
+                <button id="read-all" class="button" type="button">🔊 Přečíst úkoly nahlas</button>
+                <button id="edit-toggle" class="button secondary" type="button" aria-expanded="false" aria-controls="parent-panel">⚙️ Nastavení pro rodiče</button>
+            </div>
+            <div id="mission-guide" class="mission-guide">
+                <span id="guide-mascot" class="guide-mascot" aria-hidden="true">🌤️</span>
+                <p id="mission-status" class="guide-message" role="status" aria-live="polite">Ahoj! Já jsem Sluníčko. Začneme prvním krokem?</p>
+            </div>
+            <ol id="task-list" class="task-list" aria-label="Ranní úkoly"></ol>
+            <p id="storage-status" class="storage-message" role="status" aria-live="polite"></p>
+        </section>
+        <section class="arcade-card" aria-labelledby="arcade-title">
+            <h2 id="arcade-title">Herní odměny 🕹️</h2>
+            <p class="arcade-intro">Za každý splněný úkol získáš minci. Mince můžeš vyměnit za novou minihru; odemčené hry už zůstanou tvoje.</p>
+            <p id="arcade-status" class="arcade-status" role="status" aria-live="polite"></p>
+            <div id="game-catalog" class="game-catalog"></div>
+            <section id="memory-panel" class="mini-game-panel" aria-labelledby="memory-title" hidden>
+                <div class="mini-game-heading">
+                    <h3 id="memory-title">Ranní pexeso</h3>
+                    <button class="button secondary close-game" type="button">Zavřít hru</button>
+                </div>
+                <p>Otoč dvě kartičky a najdi všechny stejné ranní obrázky.</p>
+                <div id="memory-board" class="memory-board" aria-label="Kartičky pexesa"></div>
+                <p id="memory-status" class="mini-game-status" role="status" aria-live="polite"></p>
+                <button id="memory-restart" class="button secondary" type="button">Zamíchat znovu</button>
+            </section>
+            <section id="star-search-panel" class="mini-game-panel" aria-labelledby="star-search-title" hidden>
+                <div class="mini-game-heading">
+                    <h3 id="star-search-title">Hvězdné hledání</h3>
+                    <button class="button secondary close-game" type="button">Zavřít hru</button>
+                </div>
+                <p>Pod mráčky se schovalo pět hvězdiček. Najdeš je všechny?</p>
+                <div id="star-search-board" class="star-search-board" aria-label="Mráčky k prozkoumání"></div>
+                <p id="star-search-status" class="mini-game-status" role="status" aria-live="polite"></p>
+                <button id="star-search-restart" class="button secondary" type="button">Schovat hvězdičky znovu</button>
+            </section>
+        </section>
+        <section id="parent-panel" class="parent-panel" aria-labelledby="parent-title" hidden>
+            <h2 id="parent-title">Upravte ranní úkoly</h2>
+            <p>Přejmenujte nebo odeberte úkoly a přidejte vlastní. Změny se uloží jen v tomto prohlížeči.</p>
+            <div id="edit-task-list" class="edit-task-list"></div>
+            <form id="add-task-form" class="add-task-form">
+                <label for="new-task">Nový úkol</label>
+                <input id="new-task" name="new-task" type="text" maxlength="80" autocomplete="off" placeholder="Například: Nakrmit morče" required>
+                <button class="button" type="submit">Přidat úkol</button>
+            </form>
+            <p id="editor-message" class="editor-message" role="status" aria-live="polite"></p>
+            <div class="editor-actions">
+                <button id="save-tasks" class="button" type="button">Uložit seznam</button>
+                <button id="cancel-edit" class="button secondary" type="button">Zrušit změny</button>
+            </div>
+        </section>
+    </main>
+    <footer>Ráno nemusí být závod. Každý malý krok se počítá.</footer>
+    <script>
+        (() => {
+            const storageKey = "svetMalychHvezd.morningMission.v1";
+            const maxTasks = 12;
+            const defaultTasks = [
+                { id: "wake", icon: "🌤️", text: "Vstát z postele" },
+                { id: "wash", icon: "🪥", text: "Umýt se a vyčistit si zuby" },
+                { id: "dress", icon: "👕", text: "Obléct se" },
+                { id: "breakfast", icon: "🥣", text: "Nasnídat se" },
+                { id: "hair", icon: "🪮", text: "Učesat se" },
+                { id: "shoes", icon: "👟", text: "Obout se a obléct bundu" }
+            ];
+            const games = [
+                { id: "memory", title: "Ranní pexeso", icon: "🧠", description: "Najdi dvojice obrázků z ranní rutiny.", cost: 6 },
+                { id: "star-search", title: "Hvězdné hledání", icon: "⭐", description: "Prozkoumej mráčky a najdi pět schovaných hvězdiček.", cost: 12, requires: "memory" }
+            ];
+            const elements = {
+                missionCard: document.querySelector(".mission-card"),
+                guideMascot: document.querySelector("#guide-mascot"),
+                confettiLayer: document.querySelector("#confetti-layer"),
+                taskList: document.querySelector("#task-list"),
+                progress: document.querySelector("#progress"),
+                progressCopy: document.querySelector("#progress-copy"),
+                coinCount: document.querySelector("#coin-count"),
+                coinWord: document.querySelector("#coin-word"),
+                streakCount: document.querySelector("#streak-count"),
+                streakWord: document.querySelector("#streak-word"),
+                bestStreak: document.querySelector("#best-streak"),
+                missionStatus: document.querySelector("#mission-status"),
+                storageStatus: document.querySelector("#storage-status"),
+                readAll: document.querySelector("#read-all"),
+                editToggle: document.querySelector("#edit-toggle"),
+                parentPanel: document.querySelector("#parent-panel"),
+                editTaskList: document.querySelector("#edit-task-list"),
+                addTaskForm: document.querySelector("#add-task-form"),
+                newTask: document.querySelector("#new-task"),
+                editorMessage: document.querySelector("#editor-message"),
+                saveTasks: document.querySelector("#save-tasks"),
+                cancelEdit: document.querySelector("#cancel-edit"),
+                arcadeStatus: document.querySelector("#arcade-status"),
+                gameCatalog: document.querySelector("#game-catalog"),
+                memoryPanel: document.querySelector("#memory-panel"),
+                memoryBoard: document.querySelector("#memory-board"),
+                memoryStatus: document.querySelector("#memory-status"),
+                memoryRestart: document.querySelector("#memory-restart"),
+                starSearchPanel: document.querySelector("#star-search-panel"),
+                starSearchBoard: document.querySelector("#star-search-board"),
+                starSearchStatus: document.querySelector("#star-search-status"),
+                starSearchRestart: document.querySelector("#star-search-restart")
+            };
+            const today = localDateKey();
+            const state = {
+                tasks: defaultTasks.map((task) => ({ ...task })),
+                completed: [],
+                earnedToday: [],
+                coins: 0,
+                date: today,
+                streak: 0,
+                bestStreak: 0,
+                lastCompletedDate: "",
+                unlockedGames: []
+            };
+            let draftTasks = [];
+            let celebrationTimer = null;
+
+            function localDateKey() {
+                const now = new Date();
+                return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+            }
+
+            function isDateKey(value) {
+                if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+                const [year, month, day] = value.split("-").map(Number);
+                const date = new Date(year, month - 1, day);
+                return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
+            }
+
+            function calendarDaysBetween(start, end) {
+                if (!isDateKey(start) || !isDateKey(end) || start >= end) return 0;
+                const [startYear, startMonth, startDay] = start.split("-").map(Number);
+                const [endYear, endMonth, endDay] = end.split("-").map(Number);
+                const days = (Date.UTC(endYear, endMonth - 1, endDay) - Date.UTC(startYear, startMonth - 1, startDay)) / 86400000;
+                return Math.max(0, days - 1);
+            }
+
+            function dayWord(count) {
+                if (count === 1) return "den";
+                if (count > 1 && count < 5) return "dny";
+                return "dní";
+            }
+
+            function recordDailyMission() {
+                if (state.lastCompletedDate === today) return false;
+                const noMissedDays = state.lastCompletedDate
+                    && state.lastCompletedDate < today
+                    && calendarDaysBetween(state.lastCompletedDate, today) === 0;
+                state.streak = noMissedDays ? state.streak + 1 : 1;
+                state.bestStreak = Math.max(state.bestStreak, state.streak);
+                state.lastCompletedDate = today;
+                return true;
+            }
+
+            function isValidTaskList(tasks) {
+                if (!Array.isArray(tasks) || tasks.length < 1 || tasks.length > maxTasks) return false;
+                const ids = new Set();
+                return tasks.every((task) => {
+                    if (!task || typeof task.id !== "string" || !task.id || ids.has(task.id)
+                        || typeof task.text !== "string" || !task.text.trim() || task.text.length > 80
+                        || typeof task.icon !== "string" || task.icon.length > 8) return false;
+                    ids.add(task.id);
+                    return true;
+                });
+            }
+
+            function loadState() {
+                try {
+                    const saved = localStorage.getItem(storageKey);
+                    if (!saved) return;
+                    const parsed = JSON.parse(saved);
+                    const savedCoins = parsed?.coins === undefined ? parsed?.stars : parsed.coins;
+                    if (!parsed || !isValidTaskList(parsed.tasks)
+                        || !Array.isArray(parsed.completed)
+                        || !Array.isArray(parsed.earnedToday)
+                        || !Number.isSafeInteger(savedCoins) || savedCoins < 0
+                        || (parsed.unlockedGames !== undefined && !Array.isArray(parsed.unlockedGames))
+                        || !isDateKey(parsed.date)) {
+                        throw new Error("Uložené ranní úkoly nemají správný formát.");
+                    }
+                    state.tasks = parsed.tasks.filter((task) => task.id !== "bag");
+                    if (!isValidTaskList(state.tasks)) throw new Error("Uložené ranní úkoly nemají správný formát.");
+                    state.completed = [...new Set(parsed.completed.filter((id) => state.tasks.some((task) => task.id === id)))];
+                    state.earnedToday = [...new Set(parsed.earnedToday.filter((id) => state.tasks.some((task) => task.id === id)))];
+                    state.coins = savedCoins;
+                    state.unlockedGames = [...new Set((parsed.unlockedGames || []).filter((id) => games.some((game) => game.id === id)))];
+                    if (state.unlockedGames.includes("star-search") && !state.unlockedGames.includes("memory")) {
+                        state.unlockedGames.push("memory");
+                    }
+                    state.date = parsed.date;
+                    state.streak = Number.isSafeInteger(parsed.streak) && parsed.streak > 0 ? parsed.streak : 0;
+                    state.bestStreak = Number.isSafeInteger(parsed.bestStreak) && parsed.bestStreak > 0 ? parsed.bestStreak : 0;
+                    state.lastCompletedDate = isDateKey(parsed.lastCompletedDate) ? parsed.lastCompletedDate : "";
+                    let needsSave = state.tasks.length !== parsed.tasks.length
+                        || parsed.coins === undefined
+                        || parsed.unlockedGames === undefined
+                        || JSON.stringify(state.unlockedGames) !== JSON.stringify(parsed.unlockedGames);
+                    if (state.date !== today) {
+                        state.completed = [];
+                        state.earnedToday = [];
+                        state.date = today;
+                        needsSave = true;
+                    }
+                    if (!state.lastCompletedDate || state.lastCompletedDate > today || calendarDaysBetween(state.lastCompletedDate, today) > 0) {
+                        if (state.streak !== 0) needsSave = true;
+                        state.streak = 0;
+                    }
+                    state.bestStreak = Math.max(state.bestStreak, state.streak);
+                    if (state.date === today
+                        && state.completed.length === state.tasks.length
+                        && state.lastCompletedDate !== today) {
+                        recordDailyMission();
+                        needsSave = true;
+                    }
+                    if (needsSave) saveState();
+                } catch {
+                    elements.storageStatus.textContent = "Uložené údaje se nepodařilo načíst. Používají se výchozí úkoly.";
+                }
+            }
+
+            function saveState() {
+                try {
+                    localStorage.setItem(storageKey, JSON.stringify(state));
+                    elements.storageStatus.textContent = "";
+                    return true;
+                } catch {
+                    elements.storageStatus.textContent = "Změny se nepodařilo uložit. Po zavření stránky se mohou ztratit.";
+                    return false;
+                }
+            }
+
+            function taskWord(count) {
+                if (count === 1) return "úkol";
+                if (count > 1 && count < 5) return "úkoly";
+                return "úkolů";
+            }
+
+            function coinWord(count) {
+                return count === 1 || (count > 1 && count < 5) ? "mince" : "mincí";
+            }
+
+            function speak(text) {
+                if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
+                    elements.storageStatus.textContent = "Přehrávání nahlas tento prohlížeč nepodporuje.";
+                    return;
+                }
+                elements.storageStatus.textContent = "";
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                const voice = window.speechSynthesis.getVoices().find((item) => item.lang?.toLowerCase().startsWith("cs"));
+                if (voice) utterance.voice = voice;
+                utterance.lang = "cs-CZ";
+                utterance.rate = 0.88;
+                utterance.onerror = (event) => {
+                    if (event.error !== "canceled") elements.storageStatus.textContent = "Text se nepodařilo přečíst nahlas.";
+                };
+                window.speechSynthesis.speak(utterance);
+            }
+
+            function renderArcade() {
+                elements.gameCatalog.replaceChildren();
+                for (const game of games) {
+                    const unlocked = state.unlockedGames.includes(game.id);
+                    const prerequisite = games.find((item) => item.id === game.requires);
+                    const card = document.createElement("article");
+                    card.className = `unlock-card${unlocked ? " is-unlocked" : ""}`;
+                    const title = document.createElement("h3");
+                    title.textContent = `${game.icon} ${game.title}`;
+                    const description = document.createElement("p");
+                    description.textContent = game.description;
+                    const action = document.createElement("button");
+                    action.type = "button";
+                    action.className = "button";
+                    if (unlocked) {
+                        action.textContent = "Zahrát";
+                        action.addEventListener("click", () => startMiniGame(game.id));
+                    } else {
+                        const missingCoins = Math.max(0, game.cost - state.coins);
+                        const prerequisiteMissing = prerequisite && !state.unlockedGames.includes(prerequisite.id);
+                        action.disabled = missingCoins > 0 || prerequisiteMissing;
+                        action.textContent = prerequisiteMissing
+                            ? `Nejdřív odemkni: ${prerequisite.title}`
+                            : missingCoins
+                            ? `Ještě ${missingCoins} ${coinWord(missingCoins)}`
+                            : `Odemknout za ${game.cost} ${coinWord(game.cost)}`;
+                        action.addEventListener("click", () => unlockGame(game));
+                    }
+                    card.append(title, description, action);
+                    elements.gameCatalog.append(card);
+                }
+            }
+
+            function unlockGame(game) {
+                const prerequisiteMissing = game.requires && !state.unlockedGames.includes(game.requires);
+                if (state.unlockedGames.includes(game.id) || prerequisiteMissing || state.coins < game.cost) return;
+                state.coins -= game.cost;
+                state.unlockedGames.push(game.id);
+                saveState();
+                elements.arcadeStatus.textContent = `Jupí! ${game.title} je odemčená a zůstane ti napořád.`;
+                updateProgress();
+                speak(`Nová hra je odemčená! ${game.title} už můžeš hrát kdykoliv.`);
+            }
+
+            function shuffle(items) {
+                for (let index = items.length - 1; index > 0; index -= 1) {
+                    const otherIndex = Math.floor(Math.random() * (index + 1));
+                    [items[index], items[otherIndex]] = [items[otherIndex], items[index]];
+                }
+                return items;
+            }
+
+            const memoryPairs = [
+                { id: "sun", name: "sluníčko", icon: "🌤️" },
+                { id: "brush", name: "kartáček", icon: "🪥" },
+                { id: "shirt", name: "tričko", icon: "👕" },
+                { id: "bowl", name: "snídaně", icon: "🥣" }
+            ];
+            let memoryDeck = [];
+            let memoryOpen = [];
+            let memoryMatches = new Set();
+            let memoryBlocked = false;
+            let memoryTimer = null;
+            let searchTiles = [];
+            let starsFound = 0;
+
+            function resetMemoryGame() {
+                window.clearTimeout(memoryTimer);
+                memoryDeck = shuffle(memoryPairs.flatMap((pair) => [
+                    { ...pair },
+                    { ...pair }
+                ]));
+                memoryOpen = [];
+                memoryMatches = new Set();
+                memoryBlocked = false;
+                elements.memoryBoard.replaceChildren();
+                elements.memoryStatus.textContent = "Najdi čtyři dvojice stejných obrázků.";
+                memoryDeck.forEach((card, index) => {
+                    const button = document.createElement("button");
+                    button.type = "button";
+                    button.className = "memory-card";
+                    button.textContent = "❔";
+                    button.setAttribute("aria-label", `Zavřená kartička ${index + 1}`);
+                    button.addEventListener("click", () => flipMemoryCard(card, index, button));
+                    elements.memoryBoard.append(button);
+                });
+            }
+
+            function flipMemoryCard(card, index, button) {
+                if (memoryBlocked || memoryMatches.has(card.id) || memoryOpen.some((item) => item.index === index)) return;
+                button.textContent = card.icon;
+                button.classList.add("is-open");
+                button.setAttribute("aria-label", card.name);
+                memoryOpen.push({ card, index, button });
+                if (memoryOpen.length < 2) {
+                    elements.memoryStatus.textContent = "Vyber ještě jednu kartičku.";
+                    return;
+                }
+
+                const [first, second] = memoryOpen;
+                if (first.card.id === second.card.id) {
+                    memoryMatches.add(card.id);
+                    for (const match of memoryOpen) {
+                        match.button.classList.add("is-matched");
+                        match.button.disabled = true;
+                        match.button.setAttribute("aria-label", `Nalezená dvojice: ${match.card.name}`);
+                    }
+                    memoryOpen = [];
+                    elements.memoryStatus.textContent = memoryMatches.size === memoryPairs.length
+                        ? "Paráda! Všechny čtyři dvojice jsou nalezené! 🎉"
+                        : `Dvojice ${card.name} nalezena!`;
+                    return;
+                }
+
+                memoryBlocked = true;
+                elements.memoryStatus.textContent = "To nevadí, zkus si obrázky zapamatovat.";
+                memoryTimer = window.setTimeout(() => {
+                    for (const open of memoryOpen) {
+                        open.button.textContent = "❔";
+                        open.button.classList.remove("is-open");
+                        open.button.setAttribute("aria-label", `Zavřená kartička ${open.index + 1}`);
+                    }
+                    memoryOpen = [];
+                    memoryBlocked = false;
+                    elements.memoryStatus.textContent = "Vyber další dvojici.";
+                }, 850);
+            }
+
+            function resetStarSearch() {
+                starsFound = 0;
+                searchTiles = shuffle([
+                    ...Array.from({ length: 5 }, (_, index) => ({ id: `star-${index}`, icon: "⭐", isStar: true })),
+                    ...Array.from({ length: 4 }, (_, index) => ({ id: `cloud-${index}`, icon: "🌙", isStar: false }))
+                ]);
+                elements.starSearchBoard.replaceChildren();
+                elements.starSearchStatus.textContent = "Najdi všech pět hvězdiček. Odkryj mráček!";
+                searchTiles.forEach((tile, index) => {
+                    const button = document.createElement("button");
+                    button.type = "button";
+                    button.className = "search-card";
+                    button.textContent = "☁️";
+                    button.setAttribute("aria-label", `Zavřený mráček ${index + 1}`);
+                    button.addEventListener("click", () => revealStarSearchTile(tile, button));
+                    elements.starSearchBoard.append(button);
+                });
+            }
+
+            function revealStarSearchTile(tile, button) {
+                if (button.disabled || starsFound === 5) return;
+                button.disabled = true;
+                button.textContent = tile.icon;
+                button.setAttribute("aria-label", tile.isStar ? "Nalezená hvězdička" : "Prázdný mráček");
+                if (!tile.isStar) {
+                    button.classList.add("is-empty");
+                    elements.starSearchStatus.textContent = "Tady byla jen měsíční záře. Zkus další mráček!";
+                    return;
+                }
+                starsFound += 1;
+                elements.starSearchStatus.textContent = starsFound === 5
+                    ? "Hurá! Všech pět hvězdiček je objeveno! 🎉"
+                    : `Hvězdička nalezena! Ještě ${5 - starsFound}.`;
+                if (starsFound === 5) elements.starSearchBoard.querySelectorAll("button").forEach((item) => { item.disabled = true; });
+            }
+
+            function startMiniGame(gameId) {
+                elements.memoryPanel.hidden = gameId !== "memory";
+                elements.starSearchPanel.hidden = gameId !== "star-search";
+                if (gameId === "memory") {
+                    resetMemoryGame();
+                    elements.memoryPanel.scrollIntoView({ block: "nearest" });
+                } else {
+                    resetStarSearch();
+                    elements.starSearchPanel.scrollIntoView({ block: "nearest" });
+                }
+            }
+
+            function closeMiniGames() {
+                elements.memoryPanel.hidden = true;
+                elements.starSearchPanel.hidden = true;
+                window.clearTimeout(memoryTimer);
+                memoryBlocked = false;
+            }
+
+            function hideCelebration() {
+                window.clearTimeout(celebrationTimer);
+                elements.confettiLayer.hidden = true;
+                elements.confettiLayer.replaceChildren();
+                elements.missionCard.classList.remove("is-celebrating");
+            }
+
+            function showCelebration() {
+                if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+                const colors = ["#f3bf4f", "#70b89a", "#84bce0", "#ee8d7a", "#b99bdd"];
+                elements.confettiLayer.replaceChildren();
+                elements.confettiLayer.hidden = false;
+                elements.missionCard.classList.add("is-celebrating");
+                for (let index = 0; index < 24; index += 1) {
+                    const piece = document.createElement("span");
+                    piece.className = "confetti-piece";
+                    piece.style.left = `${(index * 47) % 100}%`;
+                    piece.style.backgroundColor = colors[index % colors.length];
+                    piece.style.animationDelay = `${(index % 8) * 55}ms`;
+                    elements.confettiLayer.append(piece);
+                }
+                window.clearTimeout(celebrationTimer);
+                celebrationTimer = window.setTimeout(hideCelebration, 2500);
+            }
+
+            function updateProgress(celebrate = false) {
+                const completedCount = state.completed.length;
+                const total = state.tasks.length;
+                const isComplete = completedCount === total;
+                const wasComplete = elements.missionCard.classList.contains("is-complete");
+                elements.progress.max = total;
+                elements.progress.value = completedCount;
+                elements.progress.setAttribute("aria-valuetext", `Hotovo ${completedCount} z ${total} úkolů`);
+                elements.progress.setAttribute("aria-valuenow", String(completedCount));
+                elements.progress.setAttribute("aria-valuemax", String(total));
+                elements.progress.textContent = `${Math.round(completedCount / total * 100)}%`;
+                elements.progressCopy.textContent = `Hotovo ${completedCount} z ${total} ${taskWord(total)}.`;
+                elements.coinCount.textContent = String(state.coins);
+                elements.coinWord.textContent = coinWord(state.coins);
+                elements.streakCount.textContent = String(state.streak);
+                elements.streakWord.textContent = dayWord(state.streak);
+                elements.bestStreak.textContent = `🏆 Rekord: ${state.bestStreak} ${dayWord(state.bestStreak)}`;
+                let nextTaskAvailable = true;
+                elements.taskList.querySelectorAll(".task-item").forEach((item) => {
+                    const checkbox = item.querySelector("input[type=checkbox]");
+                    const isNext = nextTaskAvailable && !checkbox.checked;
+                    if (isNext) nextTaskAvailable = false;
+                    item.classList.toggle("is-done", checkbox.checked);
+                    item.classList.toggle("is-next", isNext);
+                    item.querySelector(".next-badge").hidden = !isNext;
+                    if (isNext) item.setAttribute("aria-current", "step");
+                    else item.removeAttribute("aria-current");
+                });
+                elements.missionCard.classList.toggle("is-complete", isComplete);
+                if (isComplete) {
+                    elements.guideMascot.textContent = "🥳";
+                    elements.missionStatus.textContent = `Jupí! Všechny úkoly jsou hotové. Tvoje série má ${state.streak} ${dayWord(state.streak)} v řadě! 🌟`;
+                    if (celebrate && !wasComplete) showCelebration();
+                } else if (completedCount === 0) {
+                    elements.guideMascot.textContent = "🌤️";
+                    elements.missionStatus.textContent = state.streak > 0
+                        ? `Tvoje série má ${state.streak} ${dayWord(state.streak)} v řadě. Dokonči dnešní úkoly a pokračuje dál!`
+                        : "Ahoj! Já jsem Sluníčko. Začneme dnešní výpravu?";
+                } else {
+                    elements.guideMascot.textContent = "🌞";
+                    const remaining = total - completedCount;
+                    elements.missionStatus.textContent = completedCount === Math.ceil(total / 2)
+                        ? state.streak > 0
+                            ? `Jsi v půlce! Tvoje série ${state.streak} ${dayWord(state.streak)} v řadě čeká na dnešní minci.`
+                            : "Jsi v půlce! Ještě pár kroků a založíš svou první sérii."
+                        : `Paráda! Ještě ${remaining} ${taskWord(remaining)} a přidáš další den do své série.`;
+                }
+                if (!isComplete) hideCelebration();
+                renderArcade();
+            }
+
+            function renderTasks() {
+                elements.taskList.replaceChildren();
+                for (const task of state.tasks) {
+                    const item = document.createElement("li");
+                    item.className = "task-item";
+                    const label = document.createElement("label");
+                    label.className = "task-label";
+                    const checkbox = document.createElement("input");
+                    checkbox.type = "checkbox";
+                    checkbox.checked = state.completed.includes(task.id);
+                    checkbox.setAttribute("aria-label", `Splnit úkol: ${task.text}`);
+                    const icon = document.createElement("span");
+                    icon.className = "task-icon";
+                    icon.setAttribute("aria-hidden", "true");
+                    icon.textContent = task.icon;
+                    const name = document.createElement("span");
+                    name.className = "task-name";
+                    name.textContent = task.text;
+                    label.append(checkbox, icon, name);
+
+                    const nextBadge = document.createElement("span");
+                    nextBadge.className = "next-badge";
+                    nextBadge.textContent = "DALŠÍ KROK";
+                    nextBadge.hidden = true;
+                    nextBadge.setAttribute("aria-hidden", "true");
+
+                    const listen = document.createElement("button");
+                    listen.type = "button";
+                    listen.className = "listen-task";
+                    listen.textContent = "🔊";
+                    listen.setAttribute("aria-label", `Přečíst úkol nahlas: ${task.text}`);
+                    listen.addEventListener("click", () => speak(task.text));
+                    checkbox.addEventListener("change", () => {
+                        if (checkbox.checked) {
+                            if (!state.completed.includes(task.id)) state.completed.push(task.id);
+                            const earnsCoin = !state.earnedToday.includes(task.id);
+                            if (earnsCoin) {
+                                state.earnedToday.push(task.id);
+                                state.coins += 1;
+                            }
+                            const missionComplete = state.completed.length === state.tasks.length;
+                            const streakContinues = missionComplete && recordDailyMission();
+                            saveState();
+                            updateProgress(true);
+                            if (missionComplete) {
+                                speak(streakContinues
+                                    ? `Jupí! Všechny úkoly jsou hotové. Máš za sebou ${state.streak} ${dayWord(state.streak)} v řadě!`
+                                    : `Jupí! Všechny úkoly jsou hotové. Tvoje série má ${state.streak} ${dayWord(state.streak)}.`);
+                            } else {
+                                const nextTask = state.tasks.find((item) => !state.completed.includes(item.id));
+                                const reward = earnsCoin ? "Získáváš minci." : "Tento úkol už máš dnes splněný.";
+                                speak(`Skvěle! Úkol ${task.text} je hotový. ${reward} Další úkol: ${nextTask.text}.`);
+                            }
+                        } else {
+                            state.completed = state.completed.filter((id) => id !== task.id);
+                            saveState();
+                            updateProgress();
+                        }
+                    });
+                    item.append(label, nextBadge, listen);
+                    elements.taskList.append(item);
+                }
+                updateProgress();
+            }
+
+            function renderEditor() {
+                elements.editTaskList.replaceChildren();
+                draftTasks.forEach((task, index) => {
+                    const row = document.createElement("div");
+                    row.className = "edit-task-row";
+                    const label = document.createElement("label");
+                    label.textContent = `Úkol ${index + 1}`;
+                    const input = document.createElement("input");
+                    input.type = "text";
+                    input.maxLength = 80;
+                    input.value = task.text;
+                    input.setAttribute("aria-label", `Název úkolu ${index + 1}`);
+                    input.addEventListener("input", () => { task.text = input.value; });
+                    label.append(input);
+                    const remove = document.createElement("button");
+                    remove.type = "button";
+                    remove.className = "remove-task";
+                    remove.textContent = "Odebrat";
+                    remove.setAttribute("aria-label", `Odebrat úkol ${task.text}`);
+                    remove.addEventListener("click", () => {
+                        draftTasks = draftTasks.filter((item) => item.id !== task.id);
+                        renderEditor();
+                    });
+                    row.append(label, remove);
+                    elements.editTaskList.append(row);
+                });
+            }
+
+            function closeEditor() {
+                elements.parentPanel.hidden = true;
+                elements.editToggle.setAttribute("aria-expanded", "false");
+                elements.editToggle.textContent = "⚙️ Nastavení pro rodiče";
+                elements.editorMessage.textContent = "";
+            }
+
+            elements.readAll.addEventListener("click", () => {
+                const taskNames = state.tasks.map((task, index) => `Úkol ${index + 1}: ${task.text}.`).join(" ");
+                speak(`Dobré ráno! Tady je tvoje ranní mise. ${taskNames} Až všechno dokončíš, budeš připravený nebo připravená vyrazit.`);
+            });
+
+            elements.editToggle.addEventListener("click", () => {
+                if (!elements.parentPanel.hidden) {
+                    closeEditor();
+                    return;
+                }
+                draftTasks = state.tasks.map((task) => ({ ...task }));
+                renderEditor();
+                elements.parentPanel.hidden = false;
+                elements.editToggle.setAttribute("aria-expanded", "true");
+                elements.editToggle.textContent = "Zavřít nastavení";
+            });
+
+            elements.addTaskForm.addEventListener("submit", (event) => {
+                event.preventDefault();
+                const text = elements.newTask.value.trim();
+                if (!text) {
+                    elements.editorMessage.textContent = "Napište, prosím, název nového úkolu.";
+                    return;
+                }
+                if (draftTasks.length >= maxTasks) {
+                    elements.editorMessage.textContent = `Seznam může obsahovat nejvýše ${maxTasks} úkolů.`;
+                    return;
+                }
+                draftTasks.push({ id: `custom-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, icon: "⭐", text });
+                elements.newTask.value = "";
+                elements.editorMessage.textContent = "";
+                renderEditor();
+                elements.newTask.focus();
+            });
+
+            elements.saveTasks.addEventListener("click", () => {
+                draftTasks = draftTasks.map((task) => ({ ...task, text: task.text.trim() }));
+                if (!isValidTaskList(draftTasks)) {
+                    elements.editorMessage.textContent = `Zadejte název všech úkolů a ponechte alespoň jeden (nejvýše ${maxTasks}).`;
+                    return;
+                }
+                state.tasks = draftTasks.map((task) => ({ ...task }));
+                state.completed = state.completed.filter((id) => state.tasks.some((task) => task.id === id));
+                state.earnedToday = state.earnedToday.filter((id) => state.tasks.some((task) => task.id === id));
+                saveState();
+                renderTasks();
+                closeEditor();
+                elements.missionStatus.textContent = "Seznam ranních úkolů je uložený.";
+            });
+
+            elements.cancelEdit.addEventListener("click", closeEditor);
+
+            elements.memoryRestart.addEventListener("click", resetMemoryGame);
+            elements.starSearchRestart.addEventListener("click", resetStarSearch);
+            document.querySelectorAll(".close-game").forEach((button) => {
+                button.addEventListener("click", closeMiniGames);
+            });
+
+            loadState();
+            renderTasks();
+        })();
+    </script>
+    <script src="background-themes.js"></script>
+</body>
+</html>
