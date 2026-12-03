@@ -54,7 +54,7 @@
         h1, h2, p { margin-top: 0; }
         .page-heading h1 { margin: 0 0 8px; font-family: var(--serif); font-size: clamp(32px, 5vw, 44px); font-weight: 500; line-height: 1.2; }
         .page-heading p:last-child { margin-bottom: 0; color: var(--muted); font-size: 15px; }
-        .mission-card, .parent-panel, .arcade-card {
+        .mission-card, .parent-panel, .arcade-card, .aftercare-card, .evening-card {
             padding: clamp(20px, 4vw, 32px);
             border: 1px solid rgba(38, 55, 70, .1);
             border-radius: 20px;
@@ -163,6 +163,31 @@
         }
         .listen-task:hover { background: #e6f3fb; }
         .storage-message { min-height: 24px; margin: 14px 0 0; color: #8b3b22; font-size: 13px; font-weight: 500; }
+        .aftercare-card { margin-top: 18px; }
+        .evening-card { margin-top: 18px; }
+        .evening-card h2 { margin: 0 0 8px; color: var(--accent-dark); font-family: var(--serif); font-size: 25px; font-weight: 500; }
+        .evening-intro { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+        .evening-progress, .evening-status { min-height: 24px; margin: 10px 0; color: var(--accent-dark); font-weight: 650; }
+        .evening-list { display: grid; gap: 9px; margin: 0; padding: 0; list-style: none; }
+        .evening-step-time { min-width: 46px; color: var(--accent-dark); font-size: 13px; font-weight: 800; }
+        .aftercare-heading { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
+        .aftercare-card h2, .aftercare-card h3 { margin: 0 0 8px; color: var(--accent-dark); font-family: var(--serif); font-weight: 500; }
+        .aftercare-card h2 { font-size: 25px; }
+        .aftercare-card h3 { margin-top: 22px; font-size: 20px; }
+        .aftercare-intro, .aftercare-note { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+        .aftercare-wallet { margin: 0; padding: 8px 13px; border: 1px solid #efc7cf; border-radius: 99px; background: #fff1f4; color: #873e55; font-weight: 800; white-space: nowrap; }
+        .aftercare-progress, .aftercare-status { min-height: 24px; margin: 10px 0; color: var(--accent-dark); font-weight: 650; }
+        .aftercare-list { display: grid; gap: 9px; margin: 0; padding: 0; list-style: none; }
+        .aftercare-step, .evening-step { display: flex; min-height: 58px; align-items: center; gap: 11px; padding: 11px 13px; border: 1px solid var(--line); border-radius: 13px; background: #fbfdfd; }
+        .aftercare-step input, .evening-step input { width: 22px; height: 22px; flex: 0 0 auto; accent-color: #b44f6c; }
+        .aftercare-step label, .evening-step label { display: flex; flex: 1; min-width: 0; align-items: center; gap: 10px; cursor: pointer; font-weight: 600; }
+        .aftercare-step-icon, .evening-step-icon { font-size: 23px; }
+        .aftercare-rewards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+        .aftercare-reward { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 14px; border: 1px solid #efc7cf; border-radius: 14px; background: #fff9fa; }
+        .aftercare-reward h4 { margin: 0; color: #873e55; font-size: 15px; }
+        .aftercare-reward p { flex: 1; margin: 0; color: var(--muted); font-size: 13px; }
+        .aftercare-reward .button { width: 100%; }
+        .aftercare-reward .button:disabled { border-color: #d3dce0; background: #edf1f2; color: #617482; cursor: not-allowed; }
         .arcade-card { margin-top: 18px; }
         .arcade-card h2, .mini-game-panel h3 { margin: 0 0 6px; color: var(--accent-dark); font-family: var(--serif); font-weight: 500; }
         .arcade-card h2 { font-size: 25px; }
@@ -272,6 +297,12 @@
             .guide-message { font-size: 14px; }
             .game-catalog { grid-template-columns: 1fr; }
             .unlock-card p { min-height: 0; }
+            .aftercare-rewards { grid-template-columns: 1fr; }
+            .evening-step { display: grid; grid-template-columns: 22px minmax(0, 1fr) 42px; gap: 8px; padding: 9px 10px; }
+            .evening-step label { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 0 7px; }
+            .evening-step-time { grid-column: 1; grid-row: 1; min-width: 0; }
+            .evening-step-icon { grid-column: 1; grid-row: 2; justify-self: center; }
+            .evening-step label span:last-child { grid-column: 2; grid-row: 1 / span 2; align-self: center; overflow-wrap: anywhere; }
         }
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
@@ -332,6 +363,30 @@
             </div>
             <ol id="task-list" class="task-list" aria-label="Ranní úkoly"></ol>
             <p id="storage-status" class="storage-message" role="status" aria-live="polite"></p>
+        </section>
+        <section class="aftercare-card" aria-labelledby="aftercare-title">
+            <div class="aftercare-heading">
+                <div>
+                    <h2 id="aftercare-title">Odpolední mise: zase se uvidíme 💛</h2>
+                    <p class="aftercare-intro">Za každý malý pokrok získáš srdíčko. Stačí zkusit domluvený krok nebo aktivitu.</p>
+                </div>
+                <p id="aftercare-wallet" class="aftercare-wallet">💛 0 srdíček</p>
+            </div>
+            <p class="aftercare-note">Po vyzvednutí si je projděte spolu. Stačí označit, co dnes zkusila — důležitý je pokus, ne dokonalý den.</p>
+            <p class="aftercare-note">Pomáhá předvídatelný čas a stejná věta na rozloučenou. Ve čtvrtek se s vychovatelkou můžete domluvit na svačině a klidném místě před florbalem.</p>
+            <p id="aftercare-progress" class="aftercare-progress"></p>
+            <ol id="aftercare-list" class="aftercare-list" aria-label="Odpolední podpůrné kroky"></ol>
+            <p id="aftercare-status" class="aftercare-status" role="status" aria-live="polite"></p>
+            <h3>Srdíčkové odměny</h3>
+            <p class="aftercare-note">Srdíčka můžeš vyměnit za společné chvíle. Vyberte jen odměnu, kterou pak opravdu můžete uskutečnit.</p>
+            <div id="aftercare-rewards" class="aftercare-rewards"></div>
+        </section>
+        <section class="evening-card" aria-labelledby="evening-title">
+            <h2 id="evening-title">Večerní mise 🌙</h2>
+            <p class="evening-intro">Klidné kroky před spaním. Začněte přibližně v 19:15 a zkuste být v posteli se zhasnutým světlem kolem 20:00. Časy jsou orientační.</p>
+            <p id="evening-progress" class="evening-progress"></p>
+            <ol id="evening-list" class="evening-list" aria-label="Večerní rutina"></ol>
+            <p id="evening-status" class="evening-status" role="status" aria-live="polite"></p>
         </section>
         <section class="arcade-card" aria-labelledby="arcade-title">
             <h2 id="arcade-title">Herní odměny 🕹️</h2>
@@ -399,6 +454,24 @@
                 { id: "hair", icon: "🪮", text: "Učesat se" },
                 { id: "shoes", icon: "👟", text: "Obout se a obléct bundu" }
             ];
+            const aftercareSteps = [
+                { id: "goodbye", icon: "👋", text: "Rozloučila jsem se naším domluveným způsobem." },
+                { id: "choose-activity", icon: "🧩", text: "Vybrala jsem si hru, činnost nebo kamarádku." },
+                { id: "finish-activity", icon: "⭐", text: "Zkusila jsem dokončit jeden malý krok v družině." }
+            ];
+            const legacyAftercareStepIds = new Set(["ask-for-help"]);
+            const eveningSteps = [
+                { id: "pajamas", time: "19:15", icon: "🛁", text: "Obléct si pyžamo a vyčistit si zuby." },
+                { id: "screens-away", time: "19:30", icon: "📚", text: "Odložit obrazovky a vybrat si knížku." },
+                { id: "quiet-story", time: "19:40", icon: "✨", text: "Přečíst nebo poslechnout si pohádku." },
+                { id: "lights-out", time: "20:00", icon: "🌙", text: "Pusa, zhasnout a odpočívat." }
+            ];
+            const aftercareRewards = [
+                { id: "special-time", icon: "🧸", title: "10 minut jen spolu", description: "Vybereš si krátkou hru nebo povídání s mámou.", cost: 3 },
+                { id: "story-choice", icon: "📖", title: "Večerní pohádka podle tebe", description: "Vybereš knížku nebo pohádku ke společnému čtení.", cost: 6 },
+                { id: "nintendo-time", icon: "🎮", title: "Nintendo spolu", description: "Krátká společná hra dřív večer nebo o víkendu — ne těsně před spaním.", cost: 9 },
+                { id: "weekend-plan", icon: "🌳", title: "Náš víkendový plán", description: "Vybereš společnou aktivitu, kterou spolu naplánujeme.", cost: 12 }
+            ];
             const games = [
                 { id: "memory", title: "Ranní pexeso", icon: "🧠", description: "Najdi dvojice obrázků z ranní rutiny.", cost: 6, type: "memory" },
                 { id: "star-search", title: "Hvězdné hledání", icon: "⭐", description: "Prozkoumej mráčky a najdi pět schovaných hvězdiček.", cost: 12, requires: "memory", type: "star-search" },
@@ -450,7 +523,15 @@
                 challengeVisual: document.querySelector("#challenge-visual"),
                 challengeBoard: document.querySelector("#challenge-board"),
                 challengeStatus: document.querySelector("#challenge-status"),
-                challengeRestart: document.querySelector("#challenge-restart")
+                challengeRestart: document.querySelector("#challenge-restart"),
+                aftercareWallet: document.querySelector("#aftercare-wallet"),
+                aftercareProgress: document.querySelector("#aftercare-progress"),
+                aftercareList: document.querySelector("#aftercare-list"),
+                aftercareStatus: document.querySelector("#aftercare-status"),
+                aftercareRewards: document.querySelector("#aftercare-rewards"),
+                eveningProgress: document.querySelector("#evening-progress"),
+                eveningList: document.querySelector("#evening-list"),
+                eveningStatus: document.querySelector("#evening-status")
             };
             const today = localDateKey();
             const state = {
@@ -462,10 +543,19 @@
                 streak: 0,
                 bestStreak: 0,
                 lastCompletedDate: "",
-                unlockedGames: []
+                unlockedGames: [],
+                aftercare: {
+                    date: today,
+                    completed: [],
+                    earnedToday: [],
+                    hearts: 0,
+                    lastRewardId: ""
+                },
+                evening: { date: today, completed: [] }
             };
             let draftTasks = [];
             let celebrationTimer = null;
+            let aftercareFeedback = "";
 
             function localDateKey() {
                 const now = new Date();
@@ -516,6 +606,25 @@
                 });
             }
 
+            function isValidAftercareState(aftercare) {
+                if (!aftercare || typeof aftercare !== "object" || !isDateKey(aftercare.date)
+                    || !Array.isArray(aftercare.completed) || !Array.isArray(aftercare.earnedToday)
+                    || !Number.isSafeInteger(aftercare.hearts) || aftercare.hearts < 0
+                    || typeof aftercare.lastRewardId !== "string") return false;
+                const stepIds = new Set([...aftercareSteps.map((step) => step.id), ...legacyAftercareStepIds]);
+                const rewardIds = new Set(aftercareRewards.map((reward) => reward.id));
+                return aftercare.completed.every((id) => stepIds.has(id))
+                    && aftercare.earnedToday.every((id) => stepIds.has(id))
+                    && (aftercare.lastRewardId === "" || rewardIds.has(aftercare.lastRewardId));
+            }
+
+            function isValidEveningState(evening) {
+                if (!evening || typeof evening !== "object" || !isDateKey(evening.date)
+                    || !Array.isArray(evening.completed)) return false;
+                const stepIds = new Set(eveningSteps.map((step) => step.id));
+                return evening.completed.every((id) => stepIds.has(id));
+            }
+
             function loadState() {
                 try {
                     const saved = localStorage.getItem(storageKey);
@@ -552,6 +661,48 @@
                         || parsed.coins === undefined
                         || parsed.unlockedGames === undefined
                         || JSON.stringify(state.unlockedGames) !== JSON.stringify(parsed.unlockedGames);
+                    let aftercareDataError = false;
+                    if (parsed.aftercare === undefined) {
+                        needsSave = true;
+                    } else if (!isValidAftercareState(parsed.aftercare)) {
+                        state.aftercare = { date: today, completed: [], earnedToday: [], hearts: 0, lastRewardId: "" };
+                        aftercareDataError = true;
+                        needsSave = true;
+                    } else {
+                        state.aftercare = {
+                            date: parsed.aftercare.date,
+                            completed: [...new Set(parsed.aftercare.completed.filter((id) => aftercareSteps.some((step) => step.id === id)))],
+                            earnedToday: [...new Set(parsed.aftercare.earnedToday.filter((id) => aftercareSteps.some((step) => step.id === id)))],
+                            hearts: parsed.aftercare.hearts,
+                            lastRewardId: parsed.aftercare.lastRewardId
+                        };
+                        if (state.aftercare.date !== today) {
+                            state.aftercare.date = today;
+                            state.aftercare.completed = [];
+                            state.aftercare.earnedToday = [];
+                            needsSave = true;
+                        }
+                        if (JSON.stringify(state.aftercare) !== JSON.stringify(parsed.aftercare)) needsSave = true;
+                    }
+                    let eveningDataError = false;
+                    if (parsed.evening === undefined) {
+                        needsSave = true;
+                    } else if (!isValidEveningState(parsed.evening)) {
+                        state.evening = { date: today, completed: [] };
+                        eveningDataError = true;
+                        needsSave = true;
+                    } else {
+                        state.evening = {
+                            date: parsed.evening.date,
+                            completed: [...new Set(parsed.evening.completed)]
+                        };
+                        if (state.evening.date !== today) {
+                            state.evening.date = today;
+                            state.evening.completed = [];
+                            needsSave = true;
+                        }
+                        if (JSON.stringify(state.evening) !== JSON.stringify(parsed.evening)) needsSave = true;
+                    }
                     if (state.date !== today) {
                         state.completed = [];
                         state.earnedToday = [];
@@ -569,7 +720,13 @@
                         recordDailyMission();
                         needsSave = true;
                     }
-                    if (needsSave) saveState();
+                    const stateSaved = needsSave ? saveState() : true;
+                    const storageWarnings = [];
+                    if (aftercareDataError) storageWarnings.push("Odpolední odměny se nepodařilo načíst; jejich srdíčka začínají znovu od nuly.");
+                    if (eveningDataError) storageWarnings.push("Večerní postup se nepodařilo načíst; dnešní kroky začínají znovu.");
+                    if (storageWarnings.length && stateSaved) {
+                        elements.storageStatus.textContent = storageWarnings.join(" ");
+                    }
                 } catch {
                     elements.storageStatus.textContent = "Uložené údaje se nepodařilo načíst. Používají se výchozí úkoly.";
                 }
@@ -594,6 +751,12 @@
 
             function coinWord(count) {
                 return count === 1 || (count > 1 && count < 5) ? "mince" : "mincí";
+            }
+
+            function heartWord(count) {
+                if (count === 1) return "srdíčko";
+                if (count > 1 && count < 5) return "srdíčka";
+                return "srdíček";
             }
 
             function speak(text) {
@@ -645,6 +808,145 @@
                     card.append(title, description, action);
                     elements.gameCatalog.append(card);
                 }
+            }
+
+            function renderAftercareRewards() {
+                elements.aftercareRewards.replaceChildren();
+                for (const reward of aftercareRewards) {
+                    const card = document.createElement("article");
+                    card.className = "aftercare-reward";
+                    const title = document.createElement("h4");
+                    title.textContent = `${reward.icon} ${reward.title}`;
+                    const description = document.createElement("p");
+                    description.textContent = reward.description;
+                    const action = document.createElement("button");
+                    const missingHearts = Math.max(0, reward.cost - state.aftercare.hearts);
+                    action.type = "button";
+                    action.className = "button";
+                    action.disabled = missingHearts > 0;
+                    action.textContent = missingHearts
+                        ? `Chybí ${missingHearts} ${heartWord(missingHearts)}`
+                        : `Vybrat za ${reward.cost} ${heartWord(reward.cost)}`;
+                    action.addEventListener("click", () => claimAftercareReward(reward));
+                    card.append(title, description, action);
+                    elements.aftercareRewards.append(card);
+                }
+            }
+
+            function renderAftercare() {
+                elements.aftercareWallet.textContent = `💛 ${state.aftercare.hearts} ${heartWord(state.aftercare.hearts)}`;
+                const completedCount = state.aftercare.completed.length;
+                elements.aftercareProgress.textContent = `Dnes označeno ${completedCount} z ${aftercareSteps.length} kroků. Za každý můžeš získat jedno srdíčko.`;
+                elements.aftercareList.replaceChildren();
+                aftercareSteps.forEach((step, index) => {
+                    const item = document.createElement("li");
+                    item.className = "aftercare-step";
+                    const checkbox = document.createElement("input");
+                    checkbox.id = `aftercare-${step.id}`;
+                    checkbox.type = "checkbox";
+                    checkbox.checked = state.aftercare.completed.includes(step.id);
+                    const label = document.createElement("label");
+                    label.htmlFor = checkbox.id;
+                    const icon = document.createElement("span");
+                    icon.className = "aftercare-step-icon";
+                    icon.setAttribute("aria-hidden", "true");
+                    icon.textContent = step.icon;
+                    const text = document.createElement("span");
+                    text.textContent = step.text;
+                    const listen = document.createElement("button");
+                    listen.type = "button";
+                    listen.className = "listen-task";
+                    listen.textContent = "🔊";
+                    listen.setAttribute("aria-label", `Přečíst nahlas: ${step.text}`);
+                    listen.addEventListener("click", () => speak(step.text));
+                    label.append(icon, text);
+                    checkbox.setAttribute("aria-label", step.text);
+                    checkbox.addEventListener("change", () => {
+                        if (checkbox.checked) {
+                            if (!state.aftercare.completed.includes(step.id)) state.aftercare.completed.push(step.id);
+                            if (!state.aftercare.earnedToday.includes(step.id)) {
+                                state.aftercare.earnedToday.push(step.id);
+                                state.aftercare.hearts += 1;
+                                aftercareFeedback = "Připsáno jedno srdíčko za vyzkoušený krok.";
+                            } else {
+                                aftercareFeedback = "Tenhle krok už dnes srdíčko přinesl. Další můžeš získat za jiný krok.";
+                            }
+                        } else {
+                            state.aftercare.completed = state.aftercare.completed.filter((id) => id !== step.id);
+                            aftercareFeedback = "Zaškrtávátko můžeš změnit; získané srdíčko ti zůstává.";
+                        }
+                        saveState();
+                        renderAftercare();
+                        elements.aftercareList.querySelectorAll("input")[index]?.focus();
+                    });
+                    item.append(checkbox, label, listen);
+                    elements.aftercareList.append(item);
+                });
+                if (aftercareFeedback) {
+                    elements.aftercareStatus.textContent = aftercareFeedback;
+                } else if (state.aftercare.lastRewardId) {
+                    const lastReward = aftercareRewards.find((reward) => reward.id === state.aftercare.lastRewardId);
+                    elements.aftercareStatus.textContent = `Naposledy vybraná odměna: ${lastReward.title}. Domluvte se, kdy si ji společně užijete.`;
+                } else {
+                    elements.aftercareStatus.textContent = "I malý pokrok se počítá. Vyber si jeden krok, který dnes zkusíš.";
+                }
+                renderAftercareRewards();
+            }
+
+            function claimAftercareReward(reward) {
+                if (state.aftercare.hearts < reward.cost) return;
+                state.aftercare.hearts -= reward.cost;
+                state.aftercare.lastRewardId = reward.id;
+                aftercareFeedback = `Vybrala sis odměnu „${reward.title}“. Domluvte se, kdy si ji spolu užijete.`;
+                saveState();
+                renderAftercare();
+            }
+
+            function renderEvening() {
+                elements.eveningProgress.textContent = `Hotovo ${state.evening.completed.length} ze ${eveningSteps.length} večerních kroků.`;
+                elements.eveningList.replaceChildren();
+                eveningSteps.forEach((step, index) => {
+                    const item = document.createElement("li");
+                    item.className = "evening-step";
+                    const checkbox = document.createElement("input");
+                    checkbox.id = `evening-${step.id}`;
+                    checkbox.type = "checkbox";
+                    checkbox.checked = state.evening.completed.includes(step.id);
+                    checkbox.setAttribute("aria-label", `${step.time}: ${step.text}`);
+                    const label = document.createElement("label");
+                    label.htmlFor = checkbox.id;
+                    const time = document.createElement("span");
+                    time.className = "evening-step-time";
+                    time.textContent = step.time;
+                    const icon = document.createElement("span");
+                    icon.className = "evening-step-icon";
+                    icon.setAttribute("aria-hidden", "true");
+                    icon.textContent = step.icon;
+                    const text = document.createElement("span");
+                    text.textContent = step.text;
+                    label.append(time, icon, text);
+                    const listen = document.createElement("button");
+                    listen.type = "button";
+                    listen.className = "listen-task";
+                    listen.textContent = "🔊";
+                    listen.setAttribute("aria-label", `Přečíst večerní krok nahlas: ${step.time}, ${step.text}`);
+                    listen.addEventListener("click", () => speak(`${step.time}. ${step.text}`));
+                    checkbox.addEventListener("change", () => {
+                        if (checkbox.checked) {
+                            if (!state.evening.completed.includes(step.id)) state.evening.completed.push(step.id);
+                        } else {
+                            state.evening.completed = state.evening.completed.filter((id) => id !== step.id);
+                        }
+                        saveState();
+                        renderEvening();
+                        elements.eveningList.querySelectorAll("input")[index]?.focus();
+                    });
+                    item.append(checkbox, label, listen);
+                    elements.eveningList.append(item);
+                });
+                elements.eveningStatus.textContent = state.evening.completed.length === eveningSteps.length
+                    ? "Všechny kroky hotové. Kolem osmé zhasneme — usínání může chvilku trvat."
+                    : "Časy jsou orientační. Postupujte v klidu a každý večer podobně.";
             }
 
             function unlockGame(game) {
@@ -1269,6 +1571,8 @@
 
             loadState();
             renderTasks();
+            renderAftercare();
+            renderEvening();
         })();
     </script>
     <script src="background-themes.js"></script>
