@@ -95,6 +95,15 @@ html[data-color-mode="dark"] body[data-background="space"] {
 html[data-color-mode="dark"] body * { color: var(--ink) !important; }
 
 html[data-color-mode="dark"] body :where(
+    .mission-guide, .aftercare-wallet, .aftercare-step, .evening-step, .aftercare-reward
+) {
+    border-color: #526273 !important;
+    background-color: #293645 !important;
+    background-image: none !important;
+    color: #f4f7fb !important;
+}
+
+html[data-color-mode="dark"] body :where(
     [class*="-card"], [class*="-panel"], [class*="-chip"], [class*="-token"],
     [class*="-option"], [class*="-choice"], [class*="-button"], [class*="-item"],
     [class*="-part"], [class*="-word"], [class*="-count"], [class*="-pill"],

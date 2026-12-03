@@ -110,6 +110,20 @@
             background: var(--paper);
             box-shadow: 0 12px 32px rgba(38, 55, 70, .07);
         }
+        .autodictation-card {
+            max-width: 700px;
+            margin: 22px auto 0;
+            padding: 25px;
+            border: 1px solid rgba(38, 55, 70, .1);
+            border-radius: 18px;
+            background: var(--paper);
+            box-shadow: 0 12px 32px rgba(38, 55, 70, .07);
+        }
+        .autodictation-card h2 { margin: 0 0 5px; font-family: var(--serif); font-size: 23px; font-weight: 500; }
+        .autodictation-progress { margin: 12px 0 0; color: var(--accent-dark); font-size: 13px; font-weight: 700; text-align: center; }
+        .autodictation-syllable { min-height: 150px; max-width: 380px; font-size: clamp(54px, 12vw, 78px); letter-spacing: .12em; }
+        .autodictation-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+        .autodictation-status { min-height: 22px; margin: 10px 0 0; color: var(--accent-dark); font-size: 12px; text-align: center; }
         .reading-card h2 {
             margin: 0 0 5px;
             font-family: var(--serif);
@@ -629,7 +643,7 @@
             .topbar { flex-wrap: wrap; gap: 12px; padding: 16px 21px; }
             .topbar-actions { width: 100%; justify-content: center; flex-wrap: wrap; gap: 12px; }
             main { width: min(100% - 28px, 560px); padding-top: 22px; }
-            .reading-card, .writing-card { padding: 22px; }
+            .reading-card, .writing-card, .autodictation-card { padding: 22px; }
         }
         @media (max-width: 390px) {
             .brand { gap: 7px; font-size: 16px; }
@@ -796,6 +810,17 @@
                 <p class="case-match-status" id="case-matching-status" role="status" aria-live="polite"></p>
             </section>
         </section>
+        <section class="autodictation-card" aria-labelledby="autodictation-title">
+            <h2 id="autodictation-title">Autodiktát: slabiky</h2>
+            <p class="card-intro">Připrav si sešit a tužku. Přečti slabiku na kartičce a zapiš ji do sešitu. Až budeš hotová, pokračuj další kartičkou.</p>
+            <p id="autodictation-progress" class="autodictation-progress" aria-live="polite">Kartička 1 ze 6</p>
+            <div id="autodictation-syllable" class="generated-sentence autodictation-syllable" aria-live="polite">PÁ</div>
+            <div class="autodictation-actions">
+                <button id="next-autodictation-card" class="secondary-button" type="button">Další kartička</button>
+                <button id="restart-autodictation" class="secondary-button" type="button">Zamíchat a začít znovu</button>
+            </div>
+            <p id="autodictation-status" class="autodictation-status" role="status" aria-live="polite">Slabiky si přečti sama a zapisuj je do sešitu.</p>
+        </section>
         <section class="writing-card" aria-labelledby="writing-title">
             <h2 id="writing-title">Zkoušíme psát</h2>
             <p class="card-intro">Obtahuj známá písmena a doplňuj chybějící písmenka do slov.</p>
@@ -855,6 +880,7 @@
             "MÁMA", "TÁTA", "PES", "LES", "PUSA", "MÁLO", "LÉTO", "MELE",
             "MALÉ", "TÉMA", "JEL", "TAM", "SAMA", "MÁM", "JE", "SE"
         ];
+        const autodictationSyllables = ["PÁ", "SU", "LÍ", "MO", "ME", "LA"];
         const caseMatchingWords = [...readingWords, "MÍLA"];
         const readingSentences = [
             "MÁMA JE.",
@@ -920,6 +946,13 @@
         const caseMatchingStatus = document.querySelector("#case-matching-status");
         const readCaseMatchingInstructionsButton = document.querySelector("#read-case-matching-instructions");
         const newCaseMatchingRoundButton = document.querySelector("#new-case-matching-round");
+        const autodictationProgress = document.querySelector("#autodictation-progress");
+        const autodictationSyllable = document.querySelector("#autodictation-syllable");
+        const autodictationStatus = document.querySelector("#autodictation-status");
+        const nextAutodictationCardButton = document.querySelector("#next-autodictation-card");
+        const restartAutodictationButton = document.querySelector("#restart-autodictation");
+        let autodictationDeck = [];
+        let autodictationIndex = 0;
         let activeGeneratedSentence = "";
         let activeCaseMatchingWord = "";
         let caseMatchingRound = [];
@@ -1481,6 +1514,34 @@
                 [result[index], result[swapIndex]] = [result[swapIndex], result[index]];
             }
             return result;
+        }
+
+        function renderAutodictation() {
+            const isFinished = autodictationIndex >= autodictationDeck.length;
+            autodictationProgress.textContent = isFinished
+                ? `Hotovo ${autodictationDeck.length} ze ${autodictationSyllables.length} slabik.`
+                : `Kartička ${autodictationIndex + 1} ze ${autodictationDeck.length}`;
+            autodictationSyllable.textContent = isFinished ? "HOTOVO!" : autodictationDeck[autodictationIndex];
+            autodictationSyllable.setAttribute("aria-label", isFinished
+                ? "Autodiktát dokončen"
+                : `Slabika na kartičce: ${autodictationDeck[autodictationIndex]}`);
+            nextAutodictationCardButton.disabled = isFinished;
+            nextAutodictationCardButton.textContent = isFinished
+                ? "Hotovo"
+                : autodictationIndex === autodictationDeck.length - 1
+                    ? "Dokončit autodiktát"
+                    : "Další kartička";
+            autodictationStatus.textContent = isFinished
+                ? "Výborně! Zapsala jsi všechny slabiky. Zkus si je v sešitě zkontrolovat."
+                : autodictationIndex === autodictationDeck.length - 1
+                    ? "Zapiš poslední slabiku a pak dokonči autodiktát."
+                    : "Zapiš slabiku do sešitu a potom pokračuj další kartičkou.";
+        }
+
+        function startAutodictation() {
+            autodictationDeck = shuffled(autodictationSyllables);
+            autodictationIndex = 0;
+            renderAutodictation();
         }
 
         function getCzechVoice() {
@@ -2147,6 +2208,7 @@
         renderLetterPicker();
         renderWritingLetters();
         renderProgress();
+        startAutodictation();
         startCaseMatchingRound();
         resizeWritingCanvas();
         activeProfileSelect.addEventListener("change", () => {
@@ -2189,6 +2251,13 @@
             readingStatus.textContent = "Body a statistiky profilu Dcera byly vynulovány v tomto prohlížeči.";
         });
         document.querySelector("#new-reading").addEventListener("click", generateReadingExercises);
+        nextAutodictationCardButton.addEventListener("click", () => {
+            if (autodictationIndex < autodictationDeck.length) {
+                autodictationIndex += 1;
+                renderAutodictation();
+            }
+        });
+        restartAutodictationButton.addEventListener("click", startAutodictation);
         readAllReadingButton.addEventListener("click", readAllReadingItems);
         readSyllablesButton.addEventListener("click", () => {
             readReadingItems([syllableItems], readSyllablesButton, "Všechny slabiky byly přehrány.");
