@@ -54,7 +54,7 @@
         h1, h2, p { margin-top: 0; }
         .page-heading h1 { margin: 0 0 8px; font-family: var(--serif); font-size: clamp(32px, 5vw, 44px); font-weight: 500; line-height: 1.2; }
         .page-heading p:last-child { margin-bottom: 0; color: var(--muted); font-size: 15px; }
-        .mission-card, .parent-panel, .arcade-card, .aftercare-card, .evening-card {
+        .mission-card, .parent-panel, .arcade-card, .aftercare-card, .homecoming-card, .evening-card {
             padding: clamp(20px, 4vw, 32px);
             border: 1px solid rgba(38, 55, 70, .1);
             border-radius: 20px;
@@ -164,6 +164,11 @@
         .listen-task:hover { background: #e6f3fb; }
         .storage-message { min-height: 24px; margin: 14px 0 0; color: #8b3b22; font-size: 13px; font-weight: 500; }
         .aftercare-card { margin-top: 18px; }
+        .homecoming-card { margin-top: 18px; }
+        .homecoming-card h2 { margin: 0 0 8px; color: var(--accent-dark); font-family: var(--serif); font-size: 25px; font-weight: 500; }
+        .homecoming-intro { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+        .homecoming-progress, .homecoming-status { min-height: 24px; margin: 10px 0; color: var(--accent-dark); font-weight: 650; }
+        .homecoming-list { display: grid; gap: 9px; margin: 0; padding: 0; list-style: none; }
         .evening-card { margin-top: 18px; }
         .evening-card h2 { margin: 0 0 8px; color: var(--accent-dark); font-family: var(--serif); font-size: 25px; font-weight: 500; }
         .evening-intro { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
@@ -178,10 +183,10 @@
         .aftercare-wallet { margin: 0; padding: 8px 13px; border: 1px solid #efc7cf; border-radius: 99px; background: #fff1f4; color: #873e55; font-weight: 800; white-space: nowrap; }
         .aftercare-progress, .aftercare-status { min-height: 24px; margin: 10px 0; color: var(--accent-dark); font-weight: 650; }
         .aftercare-list { display: grid; gap: 9px; margin: 0; padding: 0; list-style: none; }
-        .aftercare-step, .evening-step { display: flex; min-height: 58px; align-items: center; gap: 11px; padding: 11px 13px; border: 1px solid var(--line); border-radius: 13px; background: #fbfdfd; }
-        .aftercare-step input, .evening-step input { width: 22px; height: 22px; flex: 0 0 auto; accent-color: #b44f6c; }
-        .aftercare-step label, .evening-step label { display: flex; flex: 1; min-width: 0; align-items: center; gap: 10px; cursor: pointer; font-weight: 600; }
-        .aftercare-step-icon, .evening-step-icon { font-size: 23px; }
+        .aftercare-step, .homecoming-step, .evening-step { display: flex; min-height: 58px; align-items: center; gap: 11px; padding: 11px 13px; border: 1px solid var(--line); border-radius: 13px; background: #fbfdfd; }
+        .aftercare-step input, .homecoming-step input, .evening-step input { width: 22px; height: 22px; flex: 0 0 auto; accent-color: #b44f6c; }
+        .aftercare-step label, .homecoming-step label, .evening-step label { display: flex; flex: 1; min-width: 0; align-items: center; gap: 10px; cursor: pointer; font-weight: 600; }
+        .aftercare-step-icon, .homecoming-step-icon, .evening-step-icon { font-size: 23px; }
         .aftercare-rewards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
         .aftercare-reward { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 14px; border: 1px solid #efc7cf; border-radius: 14px; background: #fff9fa; }
         .aftercare-reward h4 { margin: 0; color: #873e55; font-size: 15px; }
@@ -298,7 +303,10 @@
             .game-catalog { grid-template-columns: 1fr; }
             .unlock-card p { min-height: 0; }
             .aftercare-rewards { grid-template-columns: 1fr; }
-            .evening-step { display: grid; grid-template-columns: 22px minmax(0, 1fr) 42px; gap: 8px; padding: 9px 10px; }
+            .homecoming-step, .evening-step { display: grid; grid-template-columns: 22px minmax(0, 1fr) 42px; gap: 8px; padding: 9px 10px; }
+            .homecoming-step label { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 0 7px; }
+            .homecoming-step-icon { grid-column: 1; grid-row: 1; justify-self: center; }
+            .homecoming-step label span:last-child { grid-column: 2; grid-row: 1; align-self: center; overflow-wrap: anywhere; }
             .evening-step label { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 0 7px; }
             .evening-step-time { grid-column: 1; grid-row: 1; min-width: 0; }
             .evening-step-icon { grid-column: 1; grid-row: 2; justify-self: center; }
@@ -381,6 +389,13 @@
             <p class="aftercare-note">Srdíčka můžeš vyměnit za společné chvíle. Vyberte jen odměnu, kterou pak opravdu můžete uskutečnit.</p>
             <div id="aftercare-rewards" class="aftercare-rewards"></div>
         </section>
+        <section class="homecoming-card" aria-labelledby="homecoming-title">
+            <h2 id="homecoming-title">Příchod ze školy 🏠</h2>
+            <p class="homecoming-intro">Po příchodu domů si v klidu projdi tyto kroky.</p>
+            <p id="homecoming-progress" class="homecoming-progress"></p>
+            <ol id="homecoming-list" class="homecoming-list" aria-label="Úkoly po příchodu ze školy"></ol>
+            <p id="homecoming-status" class="homecoming-status" role="status" aria-live="polite"></p>
+        </section>
         <section class="evening-card" aria-labelledby="evening-title">
             <h2 id="evening-title">Večerní mise 🌙</h2>
             <p class="evening-intro">Klidné kroky před spaním. Začněte přibližně v 19:15 a zkuste být v posteli se zhasnutým světlem kolem 20:00. Časy jsou orientační.</p>
@@ -457,16 +472,20 @@
             const aftercareSteps = [
                 { id: "goodbye", icon: "👋", text: "Rozloučila jsem se naším domluveným způsobem." },
                 { id: "choose-activity", icon: "🧩", text: "Vybrala jsem si hru, činnost nebo kamarádku." },
-                { id: "finish-activity", icon: "⭐", text: "Zkusila jsem dokončit jeden malý krok v družině." },
                 { id: "group-walk", icon: "🚶", text: "Byla jsem na procházce s družinou." },
                 { id: "play-aftercare", icon: "🧸", text: "Hrála jsem si v družině." }
             ];
-            const legacyAftercareStepIds = new Set(["ask-for-help"]);
+            const legacyAftercareStepIds = new Set(["ask-for-help", "finish-activity"]);
             const eveningSteps = [
                 { id: "pajamas", time: "19:15", icon: "🛁", text: "Obléct si pyžamo a vyčistit si zuby." },
                 { id: "screens-away", time: "19:30", icon: "📚", text: "Odložit obrazovky a vybrat si knížku." },
                 { id: "quiet-story", time: "19:40", icon: "✨", text: "Přečíst nebo poslechnout si pohádku." },
                 { id: "lights-out", time: "20:00", icon: "🌙", text: "Pusa, zhasnout a odpočívat." }
+            ];
+            const homecomingSteps = [
+                { id: "slippers", icon: "🥿", text: "Vzít si bačkory." },
+                { id: "wash-hands", icon: "🧼", text: "Umyt si ruce." },
+                { id: "change-clothes", icon: "👕", text: "Převléknout se." }
             ];
             const aftercareRewards = [
                 { id: "special-time", icon: "🧸", title: "10 minut jen spolu", description: "Vybereš si krátkou hru nebo povídání s mámou.", cost: 3 },
@@ -531,6 +550,9 @@
                 aftercareList: document.querySelector("#aftercare-list"),
                 aftercareStatus: document.querySelector("#aftercare-status"),
                 aftercareRewards: document.querySelector("#aftercare-rewards"),
+                homecomingProgress: document.querySelector("#homecoming-progress"),
+                homecomingList: document.querySelector("#homecoming-list"),
+                homecomingStatus: document.querySelector("#homecoming-status"),
                 eveningProgress: document.querySelector("#evening-progress"),
                 eveningList: document.querySelector("#evening-list"),
                 eveningStatus: document.querySelector("#evening-status")
@@ -553,7 +575,8 @@
                     hearts: 0,
                     lastRewardId: ""
                 },
-                evening: { date: today, completed: [] }
+                evening: { date: today, completed: [] },
+                homecoming: { date: today, completed: [] }
             };
             let draftTasks = [];
             let celebrationTimer = null;
@@ -625,6 +648,13 @@
                     || !Array.isArray(evening.completed)) return false;
                 const stepIds = new Set(eveningSteps.map((step) => step.id));
                 return evening.completed.every((id) => stepIds.has(id));
+            }
+
+            function isValidHomecomingState(homecoming) {
+                if (!homecoming || typeof homecoming !== "object" || !isDateKey(homecoming.date)
+                    || !Array.isArray(homecoming.completed)) return false;
+                const stepIds = new Set(homecomingSteps.map((step) => step.id));
+                return homecoming.completed.every((id) => stepIds.has(id));
             }
 
             function loadState() {
@@ -705,6 +735,25 @@
                         }
                         if (JSON.stringify(state.evening) !== JSON.stringify(parsed.evening)) needsSave = true;
                     }
+                    let homecomingDataError = false;
+                    if (parsed.homecoming === undefined) {
+                        needsSave = true;
+                    } else if (!isValidHomecomingState(parsed.homecoming)) {
+                        state.homecoming = { date: today, completed: [] };
+                        homecomingDataError = true;
+                        needsSave = true;
+                    } else {
+                        state.homecoming = {
+                            date: parsed.homecoming.date,
+                            completed: [...new Set(parsed.homecoming.completed)]
+                        };
+                        if (state.homecoming.date !== today) {
+                            state.homecoming.date = today;
+                            state.homecoming.completed = [];
+                            needsSave = true;
+                        }
+                        if (JSON.stringify(state.homecoming) !== JSON.stringify(parsed.homecoming)) needsSave = true;
+                    }
                     if (state.date !== today) {
                         state.completed = [];
                         state.earnedToday = [];
@@ -726,6 +775,7 @@
                     const storageWarnings = [];
                     if (aftercareDataError) storageWarnings.push("Odpolední odměny se nepodařilo načíst; jejich srdíčka začínají znovu od nuly.");
                     if (eveningDataError) storageWarnings.push("Večerní postup se nepodařilo načíst; dnešní kroky začínají znovu.");
+                    if (homecomingDataError) storageWarnings.push("Kroky po příchodu ze školy se nepodařilo načíst; dnešní postup začíná znovu.");
                     if (storageWarnings.length && stateSaved) {
                         elements.storageStatus.textContent = storageWarnings.join(" ");
                     }
@@ -949,6 +999,50 @@
                 elements.eveningStatus.textContent = state.evening.completed.length === eveningSteps.length
                     ? "Všechny kroky hotové. Kolem osmé zhasneme — usínání může chvilku trvat."
                     : "Časy jsou orientační. Postupujte v klidu a každý večer podobně.";
+            }
+
+            function renderHomecoming() {
+                elements.homecomingProgress.textContent = `Hotovo ${state.homecoming.completed.length} ze ${homecomingSteps.length} kroků.`;
+                elements.homecomingList.replaceChildren();
+                homecomingSteps.forEach((step, index) => {
+                    const item = document.createElement("li");
+                    item.className = "homecoming-step";
+                    const checkbox = document.createElement("input");
+                    checkbox.id = `homecoming-${step.id}`;
+                    checkbox.type = "checkbox";
+                    checkbox.checked = state.homecoming.completed.includes(step.id);
+                    checkbox.setAttribute("aria-label", step.text);
+                    const label = document.createElement("label");
+                    label.htmlFor = checkbox.id;
+                    const icon = document.createElement("span");
+                    icon.className = "homecoming-step-icon";
+                    icon.setAttribute("aria-hidden", "true");
+                    icon.textContent = step.icon;
+                    const text = document.createElement("span");
+                    text.textContent = step.text;
+                    label.append(icon, text);
+                    const listen = document.createElement("button");
+                    listen.type = "button";
+                    listen.className = "listen-task";
+                    listen.textContent = "🔊";
+                    listen.setAttribute("aria-label", `Přečíst nahlas: ${step.text}`);
+                    listen.addEventListener("click", () => speak(step.text));
+                    checkbox.addEventListener("change", () => {
+                        if (checkbox.checked) {
+                            if (!state.homecoming.completed.includes(step.id)) state.homecoming.completed.push(step.id);
+                        } else {
+                            state.homecoming.completed = state.homecoming.completed.filter((id) => id !== step.id);
+                        }
+                        saveState();
+                        renderHomecoming();
+                        elements.homecomingList.querySelectorAll("input")[index]?.focus();
+                    });
+                    item.append(checkbox, label, listen);
+                    elements.homecomingList.append(item);
+                });
+                elements.homecomingStatus.textContent = state.homecoming.completed.length === homecomingSteps.length
+                    ? "Všechny kroky po příchodu jsou hotové. Paráda! 🏠"
+                    : "Až budou všechny kroky hotové, můžeš si odpočinout.";
             }
 
             function unlockGame(game) {
@@ -1574,6 +1668,7 @@
             loadState();
             renderTasks();
             renderAftercare();
+            renderHomecoming();
             renderEvening();
         })();
     </script>
