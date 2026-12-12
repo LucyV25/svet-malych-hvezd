@@ -80,8 +80,61 @@
         .practice-status { min-height:50px; padding:10px 13px; border-radius:12px; font-size:18px; font-weight:750; text-align:center; }
         .practice-status.is-correct { border:2px solid #75ae80; background:#e4f4e6; color:#245d32; font-size:22px; }
         .practice-status.is-retry { border:2px solid #d2ae59; background:#fff3d4; color:#684d14; }
+        .poem-card { overflow:hidden; }
+        .poem-card-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+        .poem-card-head h2 { margin-bottom:3px; }
+        .poem-actions { display:flex; flex-wrap:wrap; gap:8px; }
+        .poem-progress-wrap { display:flex; align-items:center; gap:10px; margin:12px 0; }
+        .poem-progress-wrap .meter { flex:1; }
+        .poem-stars { color:var(--deep); font-weight:750; white-space:nowrap; }
+        .poem-stage { min-height:200px; padding:24px 18px; border:1px solid #bcd8e1; border-radius:16px; background:linear-gradient(145deg,#edf7fb,#fffaf1); text-align:center; }
+        .poem-step { margin:0 0 8px; color:var(--muted); font-size:12px; font-weight:700; }
+        .poem-line { min-height:52px; margin:7px auto 16px; color:var(--deep); font:500 clamp(22px,5vw,32px)/1.45 var(--serif); }
+        .poem-line .blank { display:inline-block; min-width:92px; border-bottom:3px dotted #79aabd; color:transparent; }
+        .poem-choices { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; max-width:620px; margin:12px auto 0; }
+        .poem-mode { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:12px 0; }
+        .poem-mode .small-button[aria-pressed="true"] { border-color:#287f9b; background:#287f9b; color:white; }
+        .poem-choice { min-height:48px; padding:8px; border:1px solid #d7e3e8; border-radius:10px; background:white; color:var(--ink); cursor:pointer; font-weight:700; }
+        .poem-choice.correct { border-color:#75ae80; background:#e4f4e6; color:#245d32; }
+        .poem-choice.wrong { border-color:#d2ae59; background:#fff3d4; color:#684d14; }
+        .poem-controls { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:12px; }
+        .poem-status { min-height:24px; margin:10px 0 0; color:var(--deep); font-weight:700; text-align:center; }
+        .poem-full { margin-top:16px; border-top:1px solid var(--line); padding-top:10px; }
+        .poem-full summary { color:var(--deep); font-weight:700; cursor:pointer; }
+        .poem-full-text { margin:14px 0 2px; padding:16px; border-radius:12px; background:#fffaf1; font:20px/1.75 var(--serif); text-align:center; }
+        .poem-stage { position:relative; isolation:isolate; }
+        .poem-snow { position:absolute; inset:0; overflow:hidden; border-radius:inherit; pointer-events:none; z-index:1; }
+        .snowflake { position:absolute; top:-24px; color:#58a3c2; font-size:clamp(16px,3vw,24px); font-weight:700; text-shadow:0 2px 7px rgba(40,127,155,.22); animation:poem-snow-fall var(--fall-time,8s) linear infinite; animation-delay:var(--fall-delay,0s); left:var(--snow-left,50%); }
+        .winter-bird { position:absolute; z-index:3; right:8%; bottom:17px; width:clamp(38px,7vw,56px); height:auto; filter:drop-shadow(0 5px 6px rgba(38,55,70,.12)); animation:poem-bird-hop 2.8s ease-in-out infinite; }
+        .poem-stage > .poem-step, .poem-stage > .poem-line, .poem-stage > .poem-choices, .poem-stage > .poem-controls { position:relative; z-index:2; }
+        .poem-stage.is-celebrating { animation:poem-celebrate .65s ease-out; }
+        .poem-stage.is-celebrating .winter-bird { animation:poem-bird-celebrate .65s ease-out; }
+        @keyframes poem-snow-fall {
+            0% { transform:translate3d(0,-30px,0) rotate(0deg); opacity:0; }
+            12% { opacity:.9; }
+            100% { transform:translate3d(var(--snow-drift,18px),230px,0) rotate(360deg); opacity:.18; }
+        }
+        @keyframes poem-bird-hop {
+            0%,100% { transform:translateY(0) rotate(-2deg); }
+            50% { transform:translateY(-7px) rotate(3deg); }
+        }
+        @keyframes poem-bird-celebrate {
+            0% { transform:translateY(0) rotate(0) scale(1); }
+            35% { transform:translateY(-18px) rotate(-8deg) scale(1.18); }
+            70% { transform:translateY(-5px) rotate(8deg) scale(1.08); }
+            100% { transform:translateY(0) rotate(0) scale(1); }
+        }
+        @keyframes poem-celebrate {
+            0% { box-shadow:0 0 0 rgba(241,201,107,0); }
+            45% { box-shadow:0 0 28px rgba(241,201,107,.78); }
+            100% { box-shadow:0 0 0 rgba(241,201,107,0); }
+        }
+        @media(max-width:650px) { .winter-bird { right:4%; bottom:10px; } }
+        @media(prefers-reduced-motion:reduce) {
+            .snowflake,.winter-bird,.poem-stage.is-celebrating,.poem-stage.is-celebrating .winter-bird { animation:none; }
+        }
         footer { padding:0 20px 25px; color:#617482; font-size:12px; text-align:center; }
-        @media(max-width:650px) { .topbar { padding:15px 18px; } .setup-grid,.story-list { grid-template-columns:1fr; } .letters { grid-template-columns:repeat(7,minmax(30px,1fr)); } .panel { padding:18px; } .reader-head { display:block; } .reader-tools { margin:10px 0; } .answers { grid-template-columns:1fr; } }
+        @media(max-width:650px) { .topbar { padding:15px 18px; } .setup-grid,.story-list { grid-template-columns:1fr; } .letters { grid-template-columns:repeat(7,minmax(30px,1fr)); } .panel { padding:18px; } .reader-head,.poem-card-head { display:block; } .reader-tools { margin:10px 0; } .answers,.poem-choices { grid-template-columns:1fr; } .poem-actions { margin-top:10px; } }
         @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; transition:none!important; } }
             @media(max-width:760px) { .topbar { flex-direction:column; } }
 </style>
@@ -134,6 +187,72 @@
                 <p class="status" id="word-setup-status" role="status" aria-live="polite"></p>
             </details>
             <p class="status" id="setup-status" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="panel poem-card" aria-labelledby="poem-title">
+            <div class="poem-card-head">
+                <div>
+                    <p class="eyebrow">Nauč se básničku hravě</p>
+                    <h2 id="poem-title">Zima</h2>
+                </div>
+                <div class="poem-actions">
+                    <button class="button primary" id="poem-play" type="button">🔊 Poslouchat celou básničku</button>
+                    <button class="small-button" id="poem-reset" type="button">Začít od začátku ↺</button>
+                </div>
+            </div>
+            <div class="poem-progress-wrap">
+                <div class="meter" role="progressbar" aria-label="Postup učení básničky" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0"><span id="poem-progress"></span></div>
+                <div class="poem-stars" id="poem-stars">❄️ 0/12</div>
+            </div>
+            <div class="poem-mode" aria-label="Způsob procvičování">
+                <button class="small-button" id="poem-mode-repeat" type="button" aria-pressed="true">🎧 Poslouchej a opakuj</button>
+                <button class="small-button" id="poem-mode-quiz" type="button" aria-pressed="false">✏️ Doplňuj slova</button>
+            </div>
+            <div class="poem-stage">
+                <div class="poem-snow" aria-hidden="true">
+                    <span class="snowflake" style="--snow-left:8%;--fall-delay:-2s;--fall-time:7s;--snow-drift:16px">❄</span>
+                    <span class="snowflake" style="--snow-left:20%;--fall-delay:-6s;--fall-time:9s;--snow-drift:-12px">•</span>
+                    <span class="snowflake" style="--snow-left:34%;--fall-delay:-4s;--fall-time:8s;--snow-drift:20px">❄</span>
+                    <span class="snowflake" style="--snow-left:48%;--fall-delay:-7s;--fall-time:10s;--snow-drift:-18px">•</span>
+                    <span class="snowflake" style="--snow-left:64%;--fall-delay:-1s;--fall-time:7.5s;--snow-drift:14px">❄</span>
+                    <span class="snowflake" style="--snow-left:78%;--fall-delay:-5s;--fall-time:9.5s;--snow-drift:-16px">•</span>
+                    <span class="snowflake" style="--snow-left:91%;--fall-delay:-3s;--fall-time:8.5s;--snow-drift:12px">❄</span>
+                </div>
+                <svg class="winter-bird" viewBox="0 0 64 48" role="img" aria-label="Modřinka">
+                    <path d="M8 29c0-10 8-18 20-18 8 0 14 4 18 10l10 2-7 7c-2 8-9 13-19 13C18 43 8 38 8 29Z" fill="#287fbd"/>
+                    <path d="M18 31c2-7 8-11 16-11 6 0 10 3 12 7-2 8-8 12-16 12-5 0-9-3-12-8Z" fill="#f6f1dc"/>
+                    <path d="m45 21 11 2-9 5Z" fill="#e6a637"/>
+                    <circle cx="40" cy="19" r="2" fill="#263746"/>
+                    <path d="M23 41 20 46m10-4-1 5" fill="none" stroke="#7b5836" stroke-linecap="round" stroke-width="2"/>
+                    <path d="M8 28 1 24l4 9Z" fill="#1c679e"/>
+                </svg>
+                <p class="poem-step" id="poem-step">Kolo 1 z 12</p>
+                <p class="poem-line" id="poem-line">Co má být na úvod?</p>
+                <div class="poem-choices" id="poem-choices" aria-label="Možnosti slova"></div>
+                <div class="poem-controls">
+                    <button class="small-button" id="poem-listen-line" type="button">🔊 Poslechni řádek</button>
+                    <button class="small-button" id="poem-prev" type="button">← Předchozí</button>
+                    <button class="small-button" id="poem-next" type="button" hidden>Další →</button>
+                </div>
+            </div>
+            <p class="poem-status" id="poem-status" role="status" aria-live="polite"></p>
+            <details class="poem-full">
+                <summary>Ukázat nebo skrýt celou básničku</summary>
+                <p class="poem-full-text">
+                    Táto, táto, padá sníh,<br>
+                    vítr hvízdá ve větvích,<br>
+                    modřinka si sedla na plot,<br>
+                    přišla zima, rychle zatop,<br>
+                    krmítko dej k jabloni.<br>
+                    Venku vrabci žadoní.<br><br>
+                    Mámo, upeč cukroví,<br>
+                    fouká vítr ledový,<br>
+                    venku zebe, mrzne, věř mi,<br>
+                    Vánoce jsou přede dveřmi,<br>
+                    zem je jako z Polárky.<br>
+                    Slyšíš? Je čas na dárky.
+                </p>
+            </details>
         </section>
 
         <section class="panel" aria-labelledby="practice-title">
@@ -703,6 +822,201 @@
         }
         choosePracticePrompt();
         renderLetters(); renderKnownWords(); renderProgress(); renderStories(); renderCreations();
+    </script>
+    <script>
+        (() => {
+            const rounds = [
+                { line: "Táto, táto, padá sníh", blankLine: "Táto, táto, padá ___", word: "sníh", choices: ["sníh", "dešť", "kouř"] },
+                { line: "vítr hvízdá ve větvích", blankLine: "vítr hvízdá ve ___", word: "větvích", choices: ["domech", "větvích", "mracích"] },
+                { line: "modřinka si sedla na plot", blankLine: "modřinka si sedla na ___", word: "plot", choices: ["plot", "stůl", "kryt"] },
+                { line: "přišla zima, rychle zatop", blankLine: "přišla zima, rychle ___", word: "zatop", choices: ["zamrzni", "zatop", "zatanči"] },
+                { line: "krmítko dej k jabloni", blankLine: "krmítko dej k ___", word: "jabloni", choices: ["borovici", "jabloni", "chati"] },
+                { line: "Venku vrabci žadoní", blankLine: "Venku vrabci ___", word: "žadoní", choices: ["žadoní", "zpívají", "tančí"] },
+                { line: "Mámo, upeč cukroví", blankLine: "Mámo, upeč ___", word: "cukroví", choices: ["polévku", "cukroví", "zmrzlinu"] },
+                { line: "fouká vítr ledový", blankLine: "fouká vítr ___", word: "ledový", choices: ["horký", "ledový", "veselý"] },
+                { line: "venku zebe, mrzne, věř mi", blankLine: "venku zebe, mrzne, ___", word: "věř mi", choices: ["věř mi", "dám ti", "má mi"] },
+                { line: "Vánoce jsou přede dveřmi", blankLine: "Vánoce jsou přede ___", word: "dveřmi", choices: ["dveřmi", "zahradou", "školou"] },
+                { line: "zem je jako z Polárky", blankLine: "zem je jako z ___", word: "Polárky", choices: ["Polárky", "Afriky", "Itálie"] },
+                { line: "Slyšíš? Je čas na dárky", blankLine: "Slyšíš? Je čas na ___", word: "dárky", choices: ["hrady", "dárky", "housky"] }
+            ];
+            const key = "hvezdicka:winter-poem:v1";
+            let poemIndex = 0;
+            let poemMode = "repeat";
+            let completed = [];
+            try {
+                const stored = JSON.parse(localStorage.getItem(key));
+                if (stored && Array.isArray(stored.completed)) completed = stored.completed;
+            } catch { /* The poem can still be used without local storage. */ }
+
+            const poemLine = document.querySelector("#poem-line");
+            const poemChoices = document.querySelector("#poem-choices");
+            const poemStep = document.querySelector("#poem-step");
+            const poemStatus = document.querySelector("#poem-status");
+            const poemNext = document.querySelector("#poem-next");
+            const poemStars = document.querySelector("#poem-stars");
+            const poemProgress = document.querySelector("#poem-progress");
+            const poemStage = document.querySelector(".poem-stage");
+            const winterBird = document.querySelector(".winter-bird");
+
+            function savePoem() {
+                try { localStorage.setItem(key, JSON.stringify({ completed })); } catch { /* Continue in memory. */ }
+            }
+
+            function celebratePoem() {
+                poemStage.classList.remove("is-celebrating");
+                void poemStage.offsetWidth;
+                poemStage.classList.add("is-celebrating");
+                window.setTimeout(() => poemStage.classList.remove("is-celebrating"), 700);
+            }
+
+            function renderPoem() {
+                const round = rounds[poemIndex];
+                poemStep.textContent = `Kolo ${poemIndex + 1} z ${rounds.length}`;
+                winterBird.setAttribute("aria-label", poemIndex === 2 ? "Modřinka na plotě" : "Modřinka");
+                poemLine.replaceChildren();
+                poemChoices.replaceChildren();
+
+                if (poemMode === "repeat") {
+                    poemLine.textContent = round.line;
+                    poemChoices.hidden = true;
+                    poemStatus.textContent = "Poslechni řádek, pak ho řekni po mně.";
+                    poemNext.hidden = false;
+                    poemNext.textContent = "✓ Mám to — dál";
+                } else {
+                    poemChoices.hidden = false;
+                    const parts = round.blankLine.split("___");
+                    poemLine.append(document.createTextNode(parts[0]));
+                    const blank = document.createElement("span");
+                    blank.className = "blank";
+                    blank.textContent = completed.includes(round.word) ? round.word : "";
+                    poemLine.append(blank);
+                    poemLine.append(document.createTextNode(parts[1] || ""));
+                    poemStatus.textContent = "Vyber správné slovo.";
+                    poemNext.hidden = true;
+                    poemNext.textContent = "Další →";
+
+                    round.choices.forEach((choice) => {
+                        const button = document.createElement("button");
+                        button.type = "button";
+                        button.className = "poem-choice";
+                        button.textContent = choice;
+                        button.addEventListener("click", () => choosePoemWord(choice, button));
+                        poemChoices.append(button);
+                    });
+
+                    if (completed.includes(round.word)) {
+                        [...poemChoices.children].forEach((button) => {
+                            button.disabled = true;
+                            if (button.textContent === round.word) button.classList.add("correct");
+                        });
+                        poemStatus.textContent = "Tento kousek už umíš! Můžeš jít dál.";
+                        poemNext.hidden = false;
+                    }
+                }
+                updatePoemProgress();
+            }
+
+            function choosePoemWord(choice, button) {
+                const round = rounds[poemIndex];
+                if (choice === round.word) {
+                    [...poemChoices.children].forEach((item) => item.disabled = true);
+                    button.classList.add("correct");
+                    if (!completed.includes(round.word)) completed.push(round.word);
+                    savePoem();
+                    updatePoemProgress();
+                    poemStatus.textContent = `Výborně! „${round.word}“ je správně.`;
+                    poemNext.hidden = false;
+                    window.rewardPetCoin?.(`winter-poem-${poemIndex}`);
+                    celebratePoem();
+                } else {
+                    button.classList.add("wrong");
+                    poemStatus.textContent = "To není ono. Poslechni řádek a zkus to znovu.";
+                }
+            }
+
+            function updatePoemProgress() {
+                poemStars.textContent = `❄️ ${completed.length}/${rounds.length}`;
+                poemProgress.style.width = `${completed.length / rounds.length * 100}%`;
+                document.querySelector(".poem-progress-wrap .meter").setAttribute("aria-valuenow", String(completed.length));
+            }
+
+            function speakPoem(text) {
+                if (!("speechSynthesis" in window)) {
+                    poemStatus.textContent = "Přehrávání hlasem není v tomto prohlížeči dostupné.";
+                    return;
+                }
+                speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = "cs-CZ";
+                utterance.rate = 0.78;
+                speechSynthesis.speak(utterance);
+            }
+
+            document.querySelector("#poem-play").addEventListener("click", () => {
+                speakPoem("Zima. Táto, táto, padá sníh, vítr hvízdá ve větvích, modřinka si sedla na plot, přišla zima, rychle zatop, krmítko dej k jabloni. Venku vrabci žadoní. Mámo, upeč cukroví, fouká vítr ledový, venku zebe, mrzne, věř mi, Vánoce jsou přede dveřmi, zem je jako z Polárky. Slyšíš? Je čas na dárky.");
+                poemStatus.textContent = "Poslouchej pomalu. Každý řádek můžeš zkusit zopakovat.";
+            });
+
+            document.querySelector("#poem-listen-line").addEventListener("click", () => {
+                const fullLines = [
+                    "Táto, táto, padá sníh",
+                    "vítr hvízdá ve větvích",
+                    "modřinka si sedla na plot",
+                    "přišla zima, rychle zatop",
+                    "krmítko dej k jabloni",
+                    "Venku vrabci žadoní",
+                    "Mámo, upeč cukroví",
+                    "fouká vítr ledový",
+                    "venku zebe, mrzne, věř mi",
+                    "Vánoce jsou přede dveřmi",
+                    "zem je jako z Polárky",
+                    "Slyšíš? Je čas na dárky"
+                ];
+                speakPoem(fullLines[poemIndex]);
+                poemStatus.textContent = "Řádek přehrán. Zkus ho říct po mně.";
+            });
+
+            document.querySelector("#poem-prev").addEventListener("click", () => {
+                poemIndex = (poemIndex - 1 + rounds.length) % rounds.length;
+                renderPoem();
+            });
+            document.querySelector("#poem-mode-repeat").addEventListener("click", () => {
+                poemMode = "repeat";
+                document.querySelector("#poem-mode-repeat").setAttribute("aria-pressed", "true");
+                document.querySelector("#poem-mode-quiz").setAttribute("aria-pressed", "false");
+                renderPoem();
+            });
+            document.querySelector("#poem-mode-quiz").addEventListener("click", () => {
+                poemMode = "quiz";
+                document.querySelector("#poem-mode-repeat").setAttribute("aria-pressed", "false");
+                document.querySelector("#poem-mode-quiz").setAttribute("aria-pressed", "true");
+                renderPoem();
+            });
+            poemNext.addEventListener("click", () => {
+                if (poemMode === "repeat") {
+                    const round = rounds[poemIndex];
+                    if (!completed.includes(round.word)) completed.push(round.word);
+                    savePoem();
+                    updatePoemProgress();
+                    window.rewardPetCoin?.(`winter-poem-repeat-${poemIndex}`);
+                    celebratePoem();
+                }
+                poemIndex = (poemIndex + 1) % rounds.length;
+                renderPoem();
+            });
+            document.querySelector("#poem-reset").addEventListener("click", () => {
+                completed = [];
+                poemIndex = 0;
+                poemMode = "repeat";
+                document.querySelector("#poem-mode-repeat").setAttribute("aria-pressed", "true");
+                document.querySelector("#poem-mode-quiz").setAttribute("aria-pressed", "false");
+                savePoem();
+                renderPoem();
+                poemStatus.textContent = "Nový začátek. Učíme se pomalu a spolu.";
+            });
+
+            renderPoem();
+        })();
     </script>
     <script src="background-themes.js"></script>
 </body>
