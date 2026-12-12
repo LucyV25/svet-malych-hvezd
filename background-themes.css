@@ -199,6 +199,54 @@ html[data-color-mode="dark"] body .practice-status.is-retry {
     color: #fff0bf !important;
 }
 
+html[data-color-mode="dark"] body .poem-stage {
+    border-color: #526273 !important;
+    background: #1d2935 !important;
+    background-image: none !important;
+}
+
+html[data-color-mode="dark"] body .poem-line,
+html[data-color-mode="dark"] body .poem-status,
+html[data-color-mode="dark"] body .poem-stars,
+html[data-color-mode="dark"] body .poem-step {
+    color: #f4f7fb !important;
+}
+
+html[data-color-mode="dark"] body .poem-choice {
+    border-color: #526273 !important;
+    background: #293645 !important;
+    color: #f4f7fb !important;
+}
+
+html[data-color-mode="dark"] body .poem-choice.correct {
+    border-color: #5d9972 !important;
+    background: #263c30 !important;
+    color: #e2f4e7 !important;
+}
+
+html[data-color-mode="dark"] body .poem-choice.wrong {
+    border-color: #a88843 !important;
+    background: #413722 !important;
+    color: #fff0bf !important;
+}
+
+html[data-color-mode="dark"] body .poem-full-text {
+    background: #1d2935 !important;
+    color: #f4f7fb !important;
+}
+
+html[data-color-mode="dark"] body .poem-progress-wrap .meter {
+    background: #354554 !important;
+}
+
+html[data-color-mode="dark"] body .poem-progress-wrap .meter span {
+    background: linear-gradient(90deg, #9bd3e1, #5ca9bf) !important;
+}
+
+html[data-color-mode="dark"] body .snowflake {
+    color: #b9e8f5 !important;
+}
+
 html[data-color-mode="dark"] body .generated-sentence,
 html[data-color-mode="dark"] body .letter-chip,
 html[data-color-mode="dark"] body .reading-token,

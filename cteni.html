@@ -940,6 +940,7 @@
             const poemPause = document.querySelector("#poem-pause");
             const poemStop = document.querySelector("#poem-stop");
             let activePoemUtterance = null;
+            let poemSpeechPaused = false;
 
             function savePoem() {
                 try { localStorage.setItem(key, JSON.stringify({ completed })); } catch { /* Continue in memory. */ }
@@ -1026,6 +1027,7 @@
 
             function hidePoemSpeechControls() {
                 activePoemUtterance = null;
+                poemSpeechPaused = false;
                 poemPause.hidden = true;
                 poemPause.textContent = "⏸ Pauza";
                 poemPause.setAttribute("aria-label", "Pozastavit přehrávání");
@@ -1048,6 +1050,7 @@
                 utterance.lang = "cs-CZ";
                 utterance.rate = 0.78;
                 activePoemUtterance = utterance;
+                poemSpeechPaused = false;
                 poemPause.hidden = false;
                 poemStop.hidden = false;
                 utterance.onend = () => {
@@ -1067,13 +1070,15 @@
 
             poemPause.addEventListener("click", () => {
                 if (!activePoemUtterance) return;
-                if (speechSynthesis.paused) {
+                if (poemSpeechPaused) {
                     speechSynthesis.resume();
+                    poemSpeechPaused = false;
                     poemPause.textContent = "⏸ Pauza";
                     poemPause.setAttribute("aria-label", "Pozastavit přehrávání");
                     poemStatus.textContent = "Pokračujeme v poslechu.";
                 } else {
                     speechSynthesis.pause();
+                    poemSpeechPaused = true;
                     poemPause.textContent = "▶ Pokračovat";
                     poemPause.setAttribute("aria-label", "Pokračovat v přehrávání");
                     poemStatus.textContent = "Přehrávání je pozastavené.";
